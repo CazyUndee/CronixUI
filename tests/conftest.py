@@ -36,8 +36,10 @@ def xdisplay():
     """
     global _xvfb_probe
 
-    # CI or an already-configured X display: nothing to do.
-    if os.environ.get("CI") or os.environ.get("DISPLAY"):
+    # An already-configured X display: nothing to do. (Do not assume one
+    # merely because CI is set: not every workflow installs Xvfb, and a
+    # missing display must skip, not crash Tk.)
+    if os.environ.get("DISPLAY"):
         yield
         return
 
