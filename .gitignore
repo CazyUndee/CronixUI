@@ -67,6 +67,6 @@ q*.txt
 h*.txt
 
 # Generated lockfiles and local agent state
-package-lock.json
+/package-lock.json
 packages/typescript/package-lock.json
 .pi-jobs/
