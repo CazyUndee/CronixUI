@@ -1,8 +1,10 @@
 """CronixUI Drawer Component - Native tkinter implementation."""
 
 from __future__ import annotations
+
 import tkinter as tk
 from typing import Callable, Optional
+
 from .core import Frame, get_theme
 
 
@@ -30,7 +32,7 @@ class Drawer(tk.Toplevel):
         side: str = "right",
         size: int = 400,
         on_close: Optional[Callable] = None,
-        **kwargs
+        **kwargs,
     ):
         super().__init__(master, **kwargs)
         theme = get_theme()
@@ -45,37 +47,44 @@ class Drawer(tk.Toplevel):
 
         # Header
         header = Frame(self, bg=theme.surface)
-        header.pack(fill='x', padx=16, pady=(12, 8))
+        header.pack(fill="x", padx=16, pady=(12, 8))
 
         if title:
             tk.Label(
-                header, text=title, bg=theme.surface, fg=theme.text,
-                font=(theme.font_family, 14, 'bold'),
-            ).pack(side='left')
+                header,
+                text=title,
+                bg=theme.surface,
+                fg=theme.text,
+                font=(theme.font_family, 14, "bold"),
+            ).pack(side="left")
 
         close_btn = tk.Label(
-            header, text="✕", bg=theme.surface, fg=theme.text_muted,
-            font=(theme.font_family, 14), cursor='hand2',
+            header,
+            text="✕",
+            bg=theme.surface,
+            fg=theme.text_muted,
+            font=(theme.font_family, 14),
+            cursor="hand2",
         )
-        close_btn.pack(side='right')
-        close_btn.bind('<Button-1>', lambda e: self.close())
+        close_btn.pack(side="right")
+        close_btn.bind("<Button-1>", lambda e: self.close())
 
         # Separator
-        tk.Frame(self, height=1, bg=theme.border).pack(fill='x')
+        tk.Frame(self, height=1, bg=theme.border).pack(fill="x")
 
         # Content area
         self.content = Frame(self, bg=theme.surface)
-        self.content.pack(fill='both', expand=True, padx=16, pady=8)
+        self.content.pack(fill="both", expand=True, padx=16, pady=8)
 
     def open(self) -> None:
         """Show the drawer."""
         self.update_idletasks()
         w = self.winfo_screenwidth()
         h = self.winfo_screenheight()
-        if self.side == 'right':
+        if self.side == "right":
             x = w - self.size
             self.geometry(f"{self.size}x{h}+{x}+0")
-        elif self.side == 'left':
+        elif self.side == "left":
             self.geometry(f"{self.size}x{h}+0+0")
         self.deiconify()
         self._is_open = True

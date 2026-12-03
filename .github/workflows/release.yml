@@ -29,8 +29,14 @@ permissions:
   id-token: write
 
 jobs:
-  npm:
+  npm-build:
     if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/npm-build.yml
+
+  npm:
+    needs: npm-build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,8 +46,12 @@ jobs:
           registry-url: https://registry.npmjs.org
       - name: Ensure latest npm CLI
         run: npm install -g npm@latest
-      - name: Publish to npm
-        run: npm publish --access public --provenance
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-package
+          path: release-artifact
+      - name: Publish the built tarball to npm
+        run: npm publish ./release-artifact/*.tgz --access public --provenance
 
   pypi:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -79,6 +89,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
@@ -88,8 +100,12 @@ jobs:
         run: msbuild CronixUI.WinUI.csproj /restore /p:Configuration=Release /p:GeneratePackageOnBuild=true /m
       - name: Publish to NuGet
         shell: pwsh
+        # bin\Release is produced INSIDE packages/win/CronixUI.WinUI by the
+        # msbuild step above; resolve the .nupkg relative to it.
+        working-directory: packages/win/CronixUI.WinUI
         run: |
           $nupkg = Get-ChildItem bin\Release -Recurse -Filter *.nupkg | Select-Object -First 1
+          if (-not $nupkg) { throw "No .nupkg found under bin\Release" }
           dotnet nuget push $nupkg.FullName --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json --skip-duplicate
         env:
           NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}

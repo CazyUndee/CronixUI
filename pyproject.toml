@@ -54,7 +54,14 @@ testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
-addopts = "-v --tb=short"
+# Disable foreign pytest plugins that auto-load via environment entry-points
+# on dev machines (e.g. langsmith_plugin, installed for unrelated projects on
+# this host, calls the deprecated asyncio.iscoroutinefunction and spams a
+# DeprecationWarning into every run — and under -W error::DeprecationWarning
+# testing it hard-fails suite startup). Our tests depend only on pytest
+# itself plus plugins we declare (anyio/asyncio are harmless; explicit deny
+# is the deterministic-contract form).
+addopts = "-v --tb=short -p no:langsmith_plugin"
 
 # ============================================================
 # Black configuration
@@ -73,7 +80,12 @@ target-version = "py38"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "W", "UP"]
-ignore = []
+# py38 target: modernized annotations (UP006/035/045) require 3.9/3.10+
+# runtime features and cannot be applied. Mirrored in packages/python's
+# [tool.ruff] so ruff behaves identically regardless of invocation cwd
+# (ruff resolves config per CWD; mixed-cwd invocations otherwise switch
+# rule sets silently — verified cycle 58).
+ignore = ["UP006", "UP035", "UP045"]
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401", "F403"]

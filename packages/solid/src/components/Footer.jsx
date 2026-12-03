@@ -1,4 +1,5 @@
 import { mergeProps, For, Show } from 'solid-js';
+import { safeHref } from '../utils/safeHref.js';
 
 export function Footer(props) {
   const merged = mergeProps({
@@ -13,7 +14,7 @@ export function Footer(props) {
           <For each={merged.links}>{(link) => (
             <a
               class="cn-footer-link"
-              href={link.href || '#'}
+              href={safeHref(link.href)}
               target={link.external ? '_blank' : undefined}
               rel={link.external ? 'noopener noreferrer' : undefined}
             >

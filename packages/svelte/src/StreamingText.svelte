@@ -1,5 +1,5 @@
 <script>
-  import { afterUpdate, createEventDispatcher } from 'svelte';
+  import { onDestroy, createEventDispatcher } from 'svelte';
 
   /** @type {string} */
   export let text = '';
@@ -12,38 +12,64 @@
 
   let displayedText = '';
   let isComplete = false;
+  // interval is component-scoped so exactly one can ever be alive, and
+  // onDestroy can always reach it.
+  let interval = null;
   let index = 0;
-  let prevText = '';
+  let lastText = '';
+  let lastSpeed = 0;
 
-  afterUpdate(() => {
-    if (text.length < prevText.length) {
+  function stopStream() {
+    if (interval != null) {
+      clearInterval(interval);
+      interval = null;
+    }
+  }
+
+  onDestroy(stopStream);
+
+  function handleTextChange() {
+    const isNewPrompt = text !== lastText && text.length < lastText.length;
+    const speedChanged = speed !== lastSpeed;
+
+    if (isNewPrompt || speedChanged) {
+      lastText = text;
+      lastSpeed = speed;
+      stopStream();
       index = 0;
       displayedText = '';
       isComplete = false;
+    } else if (text !== lastText) {
+      // Text grew (live append): continue from the current index seamlesly.
+      lastText = text;
     }
-    prevText = text;
-  });
 
-  $: {
-    if (text.length > 0 && index < text.length) {
-      isComplete = false;
-      const chunkSize = Math.max(1, Math.floor(speed / 10));
-      const interval = setInterval(() => {
-        if (index < text.length) {
-          const newIndex = Math.min(index + chunkSize, text.length);
-          displayedText = text.slice(0, newIndex);
-          index = newIndex;
-        } else {
-          clearInterval(interval);
-          isComplete = true;
-          dispatch('complete');
-        }
-      }, speed);
-    } else if (index >= text.length && text.length > 0 && !isComplete) {
-      isComplete = true;
-      dispatch('complete');
+    if (!interval) {
+      if (index < text.length) {
+        const chunkSize = Math.max(1, Math.floor(speed / 10));
+        interval = setInterval(() => {
+          if (index < text.length) {
+            index = Math.min(index + chunkSize, text.length);
+            displayedText = text.slice(0, index);
+          } else {
+            stopStream();
+            if (!isComplete) {
+              isComplete = true;
+              dispatch('complete');
+            }
+          }
+        }, speed);
+      } else if (!isComplete && text.length > 0) {
+        isComplete = true;
+        dispatch('complete');
+      }
     }
   }
+
+  // Reactive ONLY on text/speed. Internal progress variables (index,
+  // displayedText, isComplete) must not be read here, or every animation
+  // tick would re-run this block and spawn additional intervals.
+  $: if (text.length > 0 || lastText.length > 0) handleTextChange(text, speed);
 </script>
 
 <div class="cn-streaming-text">

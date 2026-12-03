@@ -1,5 +1,6 @@
 <template>
   <div v-if="references.length > 0" :class="['cn-rag-reference', className]">
+import { safeHref } from '../utils/safeHref';
     <button
       v-if="expandable"
       class="cn-rag-toggle"
@@ -23,7 +24,7 @@
         <a
           v-if="ref.url"
           class="cn-rag-item-link"
-          :href="ref.url"
+          :href="safeHref(ref.url)"
           target="_blank"
           rel="noopener noreferrer"
         >

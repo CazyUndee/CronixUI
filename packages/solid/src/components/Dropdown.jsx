@@ -35,12 +35,20 @@ export function Dropdown(props) {
       }
     };
 
+    // Escape closes while open - keyboard parity with React/Vue/Svelte
+    // (the Solid package was the outlier alongside the vanilla core).
+    const handleEscape = (e) => {
+      if (e.key === 'Escape') close();
+    };
+
     if (isOpen()) {
       document.addEventListener('click', handleClickOutside);
+      document.addEventListener('keydown', handleEscape);
     }
 
     return () => {
       document.removeEventListener('click', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
     };
   });
 

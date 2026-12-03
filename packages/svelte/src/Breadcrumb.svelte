@@ -1,4 +1,5 @@
 <script>
+  import { safeHref } from './utils/safeHref.js';
 	export let items = [];
 	export let separator = '/';
 </script>
@@ -11,7 +12,7 @@
 		{#if i === items.length - 1}
 			<span class="cn-breadcrumb-current">{item.label}</span>
 		{:else}
-			<a href={item.href} class="cn-breadcrumb-item">{item.label}</a>
+			<a href={safeHref(item.href)} class="cn-breadcrumb-item">{item.label}</a>
 		{/if}
 	{/each}
 </nav>

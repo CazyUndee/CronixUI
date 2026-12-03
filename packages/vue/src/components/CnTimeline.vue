@@ -3,7 +3,9 @@
     <div v-for="(item, index) in items" :key="index" class="cn-timeline-item" :class="item.variant || 'default'">
       <div class="cn-timeline-connector">
         <div class="cn-timeline-dot">
-          <span v-if="item.icon" v-html="item.icon" />
+          <!-- Icons render as TEXT: v-html here let caller data inject
+               arbitrary markup into the page. Use text interpolation. -->
+          <span v-if="item.icon" class="cn-timeline-icon">{{ item.icon }}</span>
           <span v-else class="cn-timeline-dot-inner" />
         </div>
         <div v-if="index < items.length - 1" class="cn-timeline-line" />
@@ -29,6 +31,7 @@ defineProps({
 .cn-timeline { display: flex; flex-direction: column; }
 .cn-timeline-item { display: flex; gap: 12px; padding-bottom: 24px; }
 .cn-timeline-connector { display: flex; flex-direction: column; align-items: center; width: 24px; flex-shrink: 0; }
+.cn-timeline-icon { font-size: 10px; line-height: 1; }
 .cn-timeline-dot { width: 12px; height: 12px; border-radius: 50%; background: #2a2a2a; border: 2px solid #6b2323; z-index: 1; display: flex; align-items: center; justify-content: center; }
 .cn-timeline-dot-inner { width: 6px; height: 6px; border-radius: 50%; background: #6b2323; }
 .cn-timeline-line { width: 2px; flex: 1; background: #2a2a2a; margin-top: 4px; }

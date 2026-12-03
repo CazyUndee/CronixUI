@@ -1,0 +1,7 @@
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { cn } from '../../utils/cn.js';
+export const MessageBubble = ({ role, content, rawContent, timestamp, avatar, actions, isStreaming = false, className, onCopy, }) => {
+    const isUser = role === 'user';
+    return (_jsxs("div", { className: cn('cn-message-bubble', `cn-message-${role}`, isStreaming && 'cn-message-streaming', className), role: "article", "aria-label": `${role} message`, children: [!isUser && avatar && (_jsx("div", { className: "cn-message-avatar", children: avatar })), _jsxs("div", { className: "cn-message-content-wrapper", children: [_jsxs("div", { className: cn('cn-message-bubble-inner', isUser && 'cn-message-user'), children: [_jsx("div", { className: "cn-message-role", children: role }), _jsxs("div", { className: cn('cn-message-content', isStreaming && 'cn-message-content-streaming'), children: [content, isStreaming && _jsx("span", { className: "cn-cursor-blink", children: "|" })] })] }), _jsxs("div", { className: "cn-message-meta", children: [timestamp && (_jsx("span", { className: "cn-message-time", children: timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) })), actions && _jsx("div", { className: "cn-message-actions", children: actions }), onCopy && (_jsx("button", { className: "cn-message-copy", onClick: () => onCopy(rawContent || (typeof content === 'string' ? content : '')), "aria-label": "Copy message", children: "\uD83D\uDCCB" }))] })] })] }));
+};
+//# sourceMappingURL=MessageBubble.js.map

@@ -1,6 +1,6 @@
 # CronixUI
 
-A multi-platform, multi-language UI toolkit with a dark theme, crimson accents, and Outfit typography.
+A multi-platform, multi-language UI toolkit with dual light/dark themes, crimson accents, and Outfit typography.
 
 > If you find this useful, consider starring this repo! ⭐
 
@@ -12,7 +12,7 @@ A multi-platform, multi-language UI toolkit with a dark theme, crimson accents, 
 ![Stars](https://img.shields.io/github/stars/CazyUndee/CronixUI?style=social)
 ![GitHub contributors](https://img.shields.io/github/contributors/CazyUndee/CronixUI?color=crimson)
 
-**12 languages · 53 components · 500+ native implementations.** Write UI once, ship it everywhere — React, Vue, Svelte, Solid, TypeScript, Python, Go, Rust, Flutter, WinUI, Java, and plain web.
+**12 languages · 63 components · 500+ native implementations.** Write UI once, ship it everywhere — React, Vue, Svelte, Solid, TypeScript, Python, Go, Rust, Flutter, WinUI, Java, and plain web.
 
 Learn more [here](https://deepwiki.com/CazyUndee/CronixUI)
 
@@ -81,9 +81,13 @@ Learn more [here](https://deepwiki.com/CazyUndee/CronixUI)
 | FormGroup | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — | — |
 | AvatarGroup | ✅ | — | — | — | — | — | — | — | — | ✅ | — |
 
-**Total: 53 components across 11 platforms — full coverage in 10, Java (11/53) rolling out.**
+**Total: 63 components across 11 platforms — full coverage in 10, Java (11/63) rolling out.**
 
-### Accessibility Features (React)
+### Accessibility Features (React + vanilla web core)
+
+Both the React package and the vanilla web core (`cronixui` npm package) ship
+these; scoped notes say where a feature lives in only one.
+
 - **Tabs**: Arrow key navigation, Home/End, `role=tablist`, `aria-controls`
 - **Modal**: Focus trap, Escape key, `aria-modal`, restore focus on close
 - **Drawer**: Focus trap, Escape key, `aria-modal`, `aria-label`
@@ -91,7 +95,7 @@ Learn more [here](https://deepwiki.com/CazyUndee/CronixUI)
 - **Accordion**: `aria-expanded`, `aria-controls`, `aria-labelledby`
 - **TreeView**: `role=tree`, `role=treeitem`, `aria-expanded`, `aria-selected`, keyboard nav
 - **ColorPicker**: `role=radiogroup`, `role=radio`, `aria-checked`
-- **Toggle**: `role=switch`, `aria-checked`, keyboard toggle
+- **Toggle**: `role=switch`, `aria-checked`, keyboard toggle *(React; vanilla inherits the checkbox's native semantics when used with an `<input type=checkbox>`)*
 - **FileUpload**: `role=button`, keyboard support, `aria-hidden` file input
 
 ## Branch Strategy

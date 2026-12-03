@@ -28,7 +28,7 @@ export { default as Modal, type ModalProps, type ModalSize, type ModalHeaderProp
 export { default as Dropdown, type DropdownProps, type DropdownItemProps } from './components/Dropdown';
 export { default as Tabs, type TabsProps, type TabProps, type TabPanelProps } from './components/Tabs';
 export { default as Accordion, type AccordionProps, type AccordionItemProps } from './components/Accordion';
-export { default as Toast, useToast, type ToastProps, type ToastOptions, type ToastType, type UseToastReturn } from './components/Toast';
+export { default as Toast, useToast, useAppToast, CronixUIToastProvider, type ToastProps, type ToastOptions, type ToastType, type UseToastReturn, type ToastContextValue, type CronixUIToastProviderProps } from './components/Toast';
 export { default as Pagination, type PaginationProps } from './components/Pagination';
 export { default as Search, type SearchProps, type SearchItem } from './components/Search';
 export { default as CommandPalette, type CommandPaletteProps, type CommandPaletteItem } from './components/CommandPalette';

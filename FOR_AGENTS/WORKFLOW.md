@@ -21,7 +21,12 @@ Semantic versioning: `MAJOR.MINOR.PATCH`
 
 1. Version bump is correct.
 2. Build scripts pass.
-3. Tests pass.
+3. Tests pass — locally:
+     - Python widgets/API:    `pytest tests/`
+     - Web/XSS/demo/minifier:  `npm run test:web` (or `node tests/web/run.js`)
+   CI runs the node suites in `web-ci.yml` whenever `packages/web/**` or
+   `tests/web/**` changes, and enforces that `dist/` is committed in sync
+   with `src/` (rebuild + git diff must be clean).
 4. Relevant docs in `README.md` and `FOR_AGENTS/*.md` are updated.
 5. User approval is received before publishing.
 

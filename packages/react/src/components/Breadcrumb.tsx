@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { safeHref } from '../utils/safeHref';
 
 export interface BreadcrumbProps extends React.HTMLAttributes<HTMLElement> {}
 
@@ -36,7 +37,7 @@ export const Breadcrumb: React.FC<BreadcrumbProps> & {
         );
       }
       return (
-        <a href={href} className={`cn-breadcrumb-item ${className}`.trim()} {...(props as React.AnchorHTMLAttributes<HTMLAnchorElement>)}>
+        <a href={safeHref(href)} className={`cn-breadcrumb-item ${className}`.trim()} {...(props as React.AnchorHTMLAttributes<HTMLAnchorElement>)}>
           {children}
         </a>
       );

@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { safeHref } from '../utils/safeHref';
 
 export interface FooterProps extends React.HTMLAttributes<HTMLElement> {
   links?: Array<{ label: string; href: string }>;
@@ -18,7 +19,7 @@ export const Footer: React.FC<FooterProps> = ({
         {links && (
           <div className="cn-footer-links">
             {links.map((link, idx) => (
-              <a key={idx} href={link.href} className="cn-footer-link">
+              <a key={idx} href={safeHref(link.href)} className="cn-footer-link">
                 {link.label}
               </a>
             ))}

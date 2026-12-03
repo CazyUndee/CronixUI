@@ -7,16 +7,20 @@ import (
 	"testing"
 
 	"fyne.io/fyne/v2"
-	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/container"
+	"fyne.io/fyne/v2/test"
 	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
 )
 
 func TestMain(m *testing.M) {
-	// Start a headless Fyne app so widget constructors work in tests
-	_ = app.NewWithID("cronixui.test")
-	os.Exit(m.Run())
+	// Widget refreshes ask the Fyne driver for a canvas during construction.
+	a := test.NewApp()
+	w := a.NewWindow("test canvas")
+	code := m.Run()
+	w.Close()
+	a.Quit()
+	os.Exit(code)
 }
 
 // =============================================================================

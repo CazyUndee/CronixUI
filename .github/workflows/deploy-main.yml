@@ -1,18 +1,23 @@
 name: Publish to PyPI
 
+# Publishes ONLY on: an explicit GitHub release, a v* tag (via the
+# release.yml orchestrator), or manual dispatch from main. A plain push
+# to main must NOT publish — a version bumped in pyproject.toml would
+# otherwise go live to PyPI before it is tagged or announced.
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
   workflow_call:
     secrets:
       PYPI_API_TOKEN:
         required: true
-  workflow_dispatch:
   release:
     types: [published]
 
 jobs:
   build-and-publish:
+    # Manual dispatch is only honored from main, so a stray branch
+    # can never be published.
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       id-token: write
@@ -21,6 +26,10 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # The GITHUB_TOKEN is not needed past this step; none of the
+          # build/publish steps below should ever see it.
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v5

@@ -1,8 +1,7 @@
 """Tag component - native tkinter label with optional remove button."""
 
-import tkinter as tk
 from .core import Frame, Label
-from .tokens import BG, SURFACE_2, TEXT, TEXT_MUTED, ACCENT, BORDER
+from .tokens import SURFACE_2, TEXT, TEXT_MUTED
 
 
 class Tag(Frame):
@@ -23,8 +22,9 @@ class Tag(Frame):
         >>> removable.pack(padx=4, pady=2, side="left")
     """
 
-    def __init__(self, parent, text: str = "", on_remove=None,
-                 bg_color=None, fg_color=None, **kwargs):
+    def __init__(
+        self, parent, text: str = "", on_remove=None, bg_color=None, fg_color=None, **kwargs
+    ):
         super().__init__(parent, bg=bg_color or SURFACE_2, highlightthickness=0, **kwargs)
 
         self._on_remove = on_remove
@@ -33,16 +33,19 @@ class Tag(Frame):
 
         # Text
         self.text_label = Label(
-            self, text=text, bg=bg_color or SURFACE_2, fg=fg_color or TEXT,
-            font=("Outfit", 10)
+            self, text=text, bg=bg_color or SURFACE_2, fg=fg_color or TEXT, font=("Outfit", 10)
         )
         self.text_label.pack(side="left")
 
         # Remove button
         if on_remove:
             self.remove_btn = Label(
-                self, text="✕", bg=bg_color or SURFACE_2, fg=TEXT_MUTED,
-                font=("Outfit", 10), cursor="hand2"
+                self,
+                text="✕",
+                bg=bg_color or SURFACE_2,
+                fg=TEXT_MUTED,
+                font=("Outfit", 10),
+                cursor="hand2",
             )
             self.remove_btn.pack(side="left", padx=(6, 0))
             self.remove_btn.bind("<Button-1>", lambda e: on_remove())

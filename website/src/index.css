@@ -641,3 +641,29 @@ pre code {
   .home-hero { padding: 72px 0 56px; }
   .home-manifesto { padding: 80px 0; }
 }
+/* Route-level lazy loading fallback (React.lazy Suspense) */
+.page-loading {
+  min-height: 60vh;
+  background:
+    radial-gradient(ellipse at top, rgba(107, 35, 35, 0.06), transparent 60%),
+    var(--cn-bg);
+  position: relative;
+}
+
+.page-loading::after {
+  content: '';
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border: 2px solid var(--cn-surface-3);
+  border-top-color: var(--cn-accent);
+  border-radius: 50%;
+  animation: page-loading-spin 0.8s linear infinite;
+}
+
+@keyframes page-loading-spin {
+  to { transform: rotate(360deg); }
+}

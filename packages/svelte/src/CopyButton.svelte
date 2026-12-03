@@ -18,21 +18,34 @@
       copied = true;
       setTimeout(() => { copied = false; }, timeout);
     } catch {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-      copied = true;
-      setTimeout(() => { copied = false; }, timeout);
+      try {
+        // Fallback for older browsers / insecure contexts.
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        let ok;
+        try {
+          textarea.select();
+          ok = document.execCommand('copy');
+        } finally {
+          textarea.remove();
+        }
+        if (ok) {
+          copied = true;
+          setTimeout(() => { copied = false; }, timeout);
+        }
+      } catch {
+        // Clipboard unavailable — degrade without claiming success.
+      }
     }
   }
 </script>
 
 <button
+  type="button"
   class="cn-copy-button"
   class:cn-copy-button-copied={copied}
   on:click={handleCopy}

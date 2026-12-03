@@ -1,0 +1,34 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.Label = exports.Text = exports.H6 = exports.H5 = exports.H4 = exports.H3 = exports.H2 = exports.H1 = void 0;
+const jsx_runtime_1 = require("react/jsx-runtime");
+const H1 = ({ className = '', ...props }) => ((0, jsx_runtime_1.jsx)("h1", { className: `cn-h1 ${className}`.trim(), ...props }));
+exports.H1 = H1;
+exports.H1.displayName = 'H1';
+const H2 = ({ className = '', ...props }) => ((0, jsx_runtime_1.jsx)("h2", { className: `cn-h2 ${className}`.trim(), ...props }));
+exports.H2 = H2;
+exports.H2.displayName = 'H2';
+const H3 = ({ className = '', ...props }) => ((0, jsx_runtime_1.jsx)("h3", { className: `cn-h3 ${className}`.trim(), ...props }));
+exports.H3 = H3;
+exports.H3.displayName = 'H3';
+const H4 = ({ className = '', ...props }) => ((0, jsx_runtime_1.jsx)("h4", { className: `cn-h4 ${className}`.trim(), ...props }));
+exports.H4 = H4;
+exports.H4.displayName = 'H4';
+const H5 = ({ className = '', ...props }) => ((0, jsx_runtime_1.jsx)("h5", { className: `cn-h5 ${className}`.trim(), ...props }));
+exports.H5 = H5;
+exports.H5.displayName = 'H5';
+const H6 = ({ className = '', ...props }) => ((0, jsx_runtime_1.jsx)("h6", { className: `cn-h6 ${className}`.trim(), ...props }));
+exports.H6 = H6;
+exports.H6.displayName = 'H6';
+const Text = ({ variant, size, className = '', ...props }) => {
+    const variantClass = variant ? `cn-text-${variant}` : '';
+    const sizeClass = size ? `cn-text-${size}` : '';
+    return ((0, jsx_runtime_1.jsx)("p", { className: `cn-text-base ${variantClass} ${sizeClass} ${className}`.trim(), ...props }));
+};
+exports.Text = Text;
+exports.Text.displayName = 'Text';
+const Label = ({ className = '', ...props }) => ((0, jsx_runtime_1.jsx)("label", { className: `cn-label ${className}`.trim(), ...props }));
+exports.Label = Label;
+exports.Label.displayName = 'Label';
+exports.default = exports.H1;
+//# sourceMappingURL=Typography.js.map

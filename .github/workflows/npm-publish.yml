@@ -8,10 +8,19 @@ permissions:
   id-token: write
 
 jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/npm-build.yml
+
   publish:
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -21,5 +30,10 @@ jobs:
       - name: Ensure latest npm CLI
         run: npm install -g npm@latest
 
-      - name: Publish
-        run: npm publish --access public --provenance
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-package
+          path: release-artifact
+
+      - name: Publish the built tarball
+        run: npm publish ./release-artifact/*.tgz --access public --provenance

@@ -201,7 +201,7 @@ function DataDisplayDemo() {
         <Card style={{ minWidth: 220 }}>
           <Card.Header>Project Card</Card.Header>
           <Card.Body>
-            CronixUI is a cross-framework component library with a dark theme and crimson accents.
+            CronixUI is a cross-framework component library with dual light/dark themes and crimson accents.
           </Card.Body>
           <Card.Footer>
             <Button size="sm" variant="primary">Learn more</Button>

@@ -1,9 +1,10 @@
 <template>
   <nav class="cn-breadcrumb">
+import { safeHref } from '../utils/safeHref';
     <template v-for="(item, i) in items" :key="i">
       <span v-if="i > 0" class="cn-breadcrumb-separator">{{ separator }}</span>
       <span v-if="i === items.length - 1" class="cn-breadcrumb-current">{{ item.label }}</span>
-      <a v-else :href="item.href" class="cn-breadcrumb-item">{{ item.label }}</a>
+      <a v-else :href="safeHref(item.href)" class="cn-breadcrumb-item">{{ item.label }}</a>
     </template>
   </nav>
 </template>

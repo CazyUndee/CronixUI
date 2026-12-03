@@ -1,5 +1,6 @@
 <template>
   <aside class="cn-sidebar">
+import { safeHref } from '../utils/safeHref';
     <div v-if="$slots.header" class="cn-sidebar-header">
       <slot name="header" />
     </div>
@@ -7,7 +8,7 @@
       <template v-for="(item, i) in items" :key="i">
         <a
           v-if="item.href"
-          :href="item.href"
+          :href="safeHref(item.href)"
           class="cn-sidebar-item"
           :class="{ 'cn-sidebar-active': item.active }"
         >

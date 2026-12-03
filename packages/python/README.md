@@ -1,6 +1,6 @@
 # CronixUI Python Package
 
-A dark-themed UI toolkit with crimson accents and Outfit typography. Part of the CronixUI multi-platform design system.
+A dual light/dark-themed UI toolkit with crimson accents and Outfit typography. Part of the CronixUI multi-platform design system.
 
 ## Installation
 

@@ -1,7 +1,8 @@
 """Tests for CronixUI native tkinter form components."""
 
 import sys
-sys.path.insert(0, str(__import__('pathlib').Path(__file__).parent.parent / 'packages' / 'python'))
+
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).parent.parent / "packages" / "python"))
 
 
 class TestFormImports:
@@ -9,30 +10,37 @@ class TestFormImports:
 
     def test_import_input(self):
         from cronixui.form import Input
+
         assert Input is not None
 
     def test_import_textarea(self):
         from cronixui.form import Textarea
+
         assert Textarea is not None
 
     def test_import_checkbox(self):
         from cronixui.form import Checkbox
+
         assert Checkbox is not None
 
     def test_import_radio(self):
         from cronixui.form import Radio
+
         assert Radio is not None
 
     def test_import_select(self):
         from cronixui.form import Select
+
         assert Select is not None
 
     def test_import_slider(self):
         from cronixui.form import Slider
+
         assert Slider is not None
 
     def test_import_file_input(self):
         from cronixui.form import FileInput
+
         assert FileInput is not None
 
 
@@ -41,6 +49,7 @@ class TestInputCreation:
 
     def test_input_creation(self, xdisplay):
         import tkinter as tk
+
         from cronixui.form import Input
 
         root = tk.Tk()
@@ -53,6 +62,7 @@ class TestInputCreation:
 
     def test_input_get_value(self, xdisplay):
         import tkinter as tk
+
         from cronixui.form import Input
 
         root = tk.Tk()
@@ -70,6 +80,7 @@ class TestTextareaCreation:
 
     def test_textarea_creation(self, xdisplay):
         import tkinter as tk
+
         from cronixui.form import Textarea
 
         root = tk.Tk()
@@ -82,13 +93,14 @@ class TestTextareaCreation:
 
     def test_textarea_get_value(self, xdisplay):
         import tkinter as tk
+
         from cronixui.form import Textarea
 
         root = tk.Tk()
         root.withdraw()
 
         textarea = Textarea(root)
-        textarea.text.insert('1.0', "Hello World")
+        textarea.text.insert("1.0", "Hello World")
         assert textarea.get_value() == "Hello World"
 
         root.destroy()
@@ -99,6 +111,7 @@ class TestCheckboxCreation:
 
     def test_checkbox_creation(self, xdisplay):
         import tkinter as tk
+
         from cronixui.form import Checkbox
 
         root = tk.Tk()
@@ -111,6 +124,7 @@ class TestCheckboxCreation:
 
     def test_checkbox_get_state(self, xdisplay):
         import tkinter as tk
+
         from cronixui.form import Checkbox
 
         root = tk.Tk()
@@ -130,6 +144,7 @@ class TestRadioCreation:
 
     def test_radio_creation(self, xdisplay):
         import tkinter as tk
+
         from cronixui.form import Radio
 
         root = tk.Tk()
@@ -142,6 +157,7 @@ class TestRadioCreation:
 
     def test_radio_get_value(self, xdisplay):
         import tkinter as tk
+
         from cronixui.form import Radio
 
         root = tk.Tk()
@@ -161,6 +177,7 @@ class TestSelectCreation:
 
     def test_select_creation(self, xdisplay):
         import tkinter as tk
+
         from cronixui.form import Select
 
         root = tk.Tk()
@@ -177,6 +194,7 @@ class TestSliderCreation:
 
     def test_slider_creation(self, xdisplay):
         import tkinter as tk
+
         from cronixui.form import Slider
 
         root = tk.Tk()
@@ -189,6 +207,7 @@ class TestSliderCreation:
 
     def test_slider_get_value(self, xdisplay):
         import tkinter as tk
+
         from cronixui.form import Slider
 
         root = tk.Tk()

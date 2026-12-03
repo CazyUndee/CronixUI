@@ -1,7 +1,7 @@
 {
-  "name": "cronixui",
+  "name": "cronixui-types",
   "version": "1.1.5",
-  "description": "CronixUI TypeScript design tokens",
+  "description": "CronixUI TypeScript design tokens — published to npm as part of the root \"cronixui\" package (./tokens export)",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -19,7 +19,9 @@
       "types": "./dist/colors.d.ts"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc",
     "prepublishOnly": "npm run build"
@@ -27,10 +29,16 @@
   "devDependencies": {
     "typescript": "^5.0.0"
   },
-  "keywords": ["ui", "design-tokens", "dark-theme", "components"],
+  "keywords": [
+    "ui",
+    "design-tokens",
+    "dark-theme",
+    "components"
+  ],
   "license": "GPL-3.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/CazyUndee/CronixUI"
-  }
+  },
+  "private": true
 }

@@ -1,6 +1,5 @@
 """Stack layout components for vertical and horizontal stacking."""
 
-import tkinter as tk
 from .core import Frame
 from .tokens import BG
 
@@ -20,14 +19,14 @@ class Stack(Frame):
     """
 
     def __init__(self, parent, spacing: int = 12, **kwargs):
-        super().__init__(parent, bg=BG, highlightthickness=0, **kwargs)
+        super().__init__(parent, bg=BG.hex, highlightthickness=0, **kwargs)
         self._spacing = spacing
         self._children = []
 
     def add(self, widget, **pack_kwargs):
         """Add a widget to the stack."""
         if self._children:
-            spacer = Frame(self, height=self._spacing, bg=BG)
+            spacer = Frame(self, height=self._spacing, bg=BG.hex)
             spacer.pack(fill="x")
             self._children.append(spacer)
         widget.pack(fill="x", **pack_kwargs)
@@ -55,14 +54,14 @@ class HStack(Frame):
     """
 
     def __init__(self, parent, spacing: int = 12, **kwargs):
-        super().__init__(parent, bg=BG, highlightthickness=0, **kwargs)
+        super().__init__(parent, bg=BG.hex, highlightthickness=0, **kwargs)
         self._spacing = spacing
         self._children = []
 
     def add(self, widget, **pack_kwargs):
         """Add a widget to the horizontal stack."""
         if self._children:
-            spacer = Frame(self, width=self._spacing, bg=BG)
+            spacer = Frame(self, width=self._spacing, bg=BG.hex)
             spacer.pack(side="left")
             self._children.append(spacer)
         widget.pack(side="left", **pack_kwargs)
