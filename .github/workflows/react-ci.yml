@@ -36,7 +36,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: packages/react
-        run: npm ci --legacy-peer-deps
+        run: npm ci --workspaces=false --legacy-peer-deps
 
       - name: Verify README component count matches exports
         working-directory: .
