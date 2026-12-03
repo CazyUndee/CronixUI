@@ -22,9 +22,14 @@ jobs:
           python -m pip install --upgrade pip
           cd packages/python && pip install -e .[dev]
 
+      # Tk widget tests need an X display. conftest skips them when neither
+      # DISPLAY nor an Xvfb binary is available; provide Xvfb so they run.
+      - name: Install Xvfb for tkinter widget tests
+        run: sudo apt-get update && sudo apt-get install -y xvfb
+
       - name: Run tests
         working-directory: packages/python
-        run: pytest ../../tests -v
+        run: xvfb-run -a pytest ../../tests -v
 
       - name: Install linting tools
         run: |
