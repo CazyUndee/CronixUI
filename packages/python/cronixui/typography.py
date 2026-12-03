@@ -1,7 +1,6 @@
 """Typography components - headings H1-H6 and styled Text."""
 
-from .core import Label
-from .tokens import ACCENT, TEXT, TEXT_DIM, TEXT_MUTED
+from .core import Label, get_theme
 
 
 class H1(Label):
@@ -98,12 +97,15 @@ class StyledText(Label):
         font_size: Font size in points (default: 12)
     """
 
+    # Tk needs a color *string*; Color tokens are dataclasses and the
+    # muted/dim tokens are CSS rgba() that Tk cannot parse. Resolve each
+    # variant to an opaque Tk color via the theme.
     VARIANT_COLORS = {
-        "default": TEXT,
-        "muted": TEXT_MUTED,
-        "dim": TEXT_DIM,
-        "accent": ACCENT,
-        "mono": TEXT,
+        "default": get_theme().text,
+        "muted": get_theme().text_muted,
+        "dim": get_theme().text_dim,
+        "accent": get_theme().accent_text,
+        "mono": get_theme().text,
     }
 
     VARIANT_FONTS = {
@@ -115,7 +117,7 @@ class StyledText(Label):
     }
 
     def __init__(self, parent, text="", variant="default", font_size=12, **kwargs):
-        color = self.VARIANT_COLORS.get(variant, TEXT)
+        color = self.VARIANT_COLORS.get(variant, get_theme().text)
         font_family = self.VARIANT_FONTS.get(variant, ("Outfit",))
         super().__init__(
             parent,

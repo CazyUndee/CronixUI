@@ -12,6 +12,8 @@ from typing import Optional, Tuple
 from .tokens import (
     ACCENT,
     ACCENT_HOVER,
+    ACCENT_LIGHT,
+    ACCENT_TEXT,
     BG,
     ERROR,
     INFO,
@@ -57,6 +59,12 @@ class Theme:
         self.surface_3 = SURFACE_3.hex
         self.surface_4 = SURFACE_4.hex
         self.text = TEXT.hex
+        # Semi-transparent text tokens are CSS rgba() strings; Tk has no
+        # alpha for text, so approximate them with opaque greys of similar
+        # luminance. (Passing the rgba() string to Tk raises
+        # 'unknown color name'.)
+        self.text_muted = "#7d7c79"
+        self.text_dim = "#3f3e3c"
         self.accent = ACCENT.hex
         self.accent_hover = ACCENT_HOVER.hex
         self.success = SUCCESS.hex
@@ -78,6 +86,14 @@ class Theme:
         # Border radius (approximated for tkinter)
         self.border_width = 1
         self.border_radius = 10
+
+        # Borders. Tk cannot render rgba(); approximate the translucent
+        # white borders with the nearest opaque surface tone.
+        self.border = SURFACE_3.hex
+        self.border_hover = SURFACE_4.hex
+
+        self.accent_light = ACCENT_LIGHT.hex
+        self.accent_text = ACCENT_TEXT.hex
 
 
 # Global theme instance
