@@ -12,6 +12,6 @@ repository = "https://github.com/CazyUndee/CronixUI"
 egui = "0.27"
 
 [dev-dependencies]
-eframe = "0.27"
+eframe = "0.36"
 
 
