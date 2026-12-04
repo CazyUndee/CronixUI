@@ -9,7 +9,7 @@ keywords = ["ui", "dark-mode", "design-system", "components", "egui"]
 repository = "https://github.com/CazyUndee/CronixUI"
 
 [dependencies]
-egui = "0.27"
+egui = "0.36"
 
 [dev-dependencies]
 eframe = "0.27"
