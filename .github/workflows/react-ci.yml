@@ -60,7 +60,7 @@ jobs:
           echo "React build completed successfully!"
 
       - name: Upload coverage
-        uses: codecov/codecov-action@v4
+        uses: codecov/codecov-action@v7
         with:
           directory: packages/react/coverage
           files: ./coverage/lcov.info
