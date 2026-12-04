@@ -15,8 +15,16 @@ on:
     - cron: '0 6 * * 1' # Mondays 06:00 UTC
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, develop]
     paths:
+      - '.github/workflows/dep-audit.yml'
+      - 'scripts/audit-deps.cjs'
+      - 'packages/react/package-lock.json'
+      - 'packages/typescript/package-lock.json'
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - '.github/workflows/dep-audit.yml'
       - 'scripts/audit-deps.cjs'
       - 'packages/react/package-lock.json'
       - 'packages/typescript/package-lock.json'
