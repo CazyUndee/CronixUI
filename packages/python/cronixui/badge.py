@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from .html_escape import escape_attr, render_tag
+from .html_escape import render_tag
 
 
 @dataclass

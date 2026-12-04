@@ -43,7 +43,8 @@ jobs:
         run: ruff check packages/python/cronixui tests
 
       - name: Type check with MyPy
-        run: mypy packages/python/cronixui
+        working-directory: packages/python
+        run: mypy cronixui
 
   react-ci:
     uses: ./.github/workflows/react-ci.yml
