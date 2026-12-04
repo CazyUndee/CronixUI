@@ -1,4 +1,3 @@
-```
 # Python
 __pycache__/
 *.pyc
@@ -39,4 +38,35 @@ coverage.xml
 .coverage
 htmlcov/
 .venv.bak/
-```
+# Node.js
+node_modules/
+
+# Local tool state (pi agent workspace, etc.)
+.freebuff/
+
+# Rust build artifacts
+target/
+
+# Python test/build artifacts (pytest)
+.pytest_cache/
+
+# Agent loop state (goal tracking / diary / handoff inbox)
+goal-diary/
+goal-inbox/
+
+# Agent scratch probe files (the improve loop's ephemeral measurement
+# output; never belongs in the repo root — keep scratch under /tmp or a
+# gitignored scratch/ dir)
+pi-mcp-*.txt
+pi-codemode-*.txt
+pi-out*.txt
+TEMP*
+t_*.txt
+s*.txt
+q*.txt
+h*.txt
+
+# Generated lockfiles and local agent state
+/package-lock.json
+packages/typescript/package-lock.json
+.pi-jobs/

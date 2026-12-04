@@ -1,4 +1,5 @@
 import { mergeProps, For, Show } from 'solid-js';
+import { safeHref } from '../utils/safeHref.js';
 
 function SidebarItem(props) {
   const merged = mergeProps({ active: false, class: '' }, props);
@@ -15,7 +16,7 @@ function SidebarItem(props) {
   if (merged.href) {
     return (
       <a
-        href={merged.href}
+        href={safeHref(merged.href)}
         class={`cn-sidebar-item ${merged.active ? 'cn-sidebar-active' : ''} ${merged.class}`.trim()}
         role="menuitem"
         {...merged}

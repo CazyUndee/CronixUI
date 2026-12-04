@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { createPortal } from 'react-dom';
+import { acquireScrollLock, releaseScrollLock } from './scrollLock';
 
 export interface DrawerProps {
   isOpen: boolean;
@@ -24,7 +25,7 @@ export const Drawer: React.FC<DrawerProps> = ({
   React.useEffect(() => {
     if (isOpen) {
       previousFocusRef.current = document.activeElement as HTMLElement;
-      document.body.style.overflow = 'hidden';
+      acquireScrollLock();
       requestAnimationFrame(() => {
         if (drawerRef.current) {
           const focusable = drawerRef.current.querySelector<HTMLElement>(
@@ -35,7 +36,7 @@ export const Drawer: React.FC<DrawerProps> = ({
       });
     }
     return () => {
-      document.body.style.overflow = '';
+      releaseScrollLock();
       previousFocusRef.current?.focus();
     };
   }, [isOpen]);

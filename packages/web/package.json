@@ -1,7 +1,7 @@
 {
-  "name": "cronixui",
-  "version": "1.0.1",
-  "description": "CronixUI - A dark-themed UI toolkit with crimson accents and Outfit typography",
+  "name": "cronixui-web",
+  "version": "1.1.5",
+  "description": "CronixUI web core (CSS + vanilla JS) — published to npm as part of the root \"cronixui\" package",
   "keywords": [
     "ui",
     "css",

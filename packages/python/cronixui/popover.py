@@ -1,8 +1,9 @@
 """CronixUI Popover Component - Native tkinter implementation."""
 
 from __future__ import annotations
+
 import tkinter as tk
-from typing import Callable, Optional
+
 from .core import Frame, get_theme
 
 
@@ -21,12 +22,7 @@ class Popover(tk.Toplevel):
         >>> pop.show_near(widget)
     """
 
-    def __init__(
-        self,
-        master: tk.Misc,
-        placement: str = "bottom",
-        **kwargs
-    ):
+    def __init__(self, master: tk.Misc, placement: str = "bottom", **kwargs):
         super().__init__(master, **kwargs)
         theme = get_theme()
         self.configure(bg=theme.surface)
@@ -37,7 +33,7 @@ class Popover(tk.Toplevel):
 
         # Content frame
         self.content = Frame(self, bg=theme.surface)
-        self.content.pack(fill='both', expand=True, padx=8, pady=8)
+        self.content.pack(fill="both", expand=True, padx=8, pady=8)
 
     def show_near(self, widget: tk.Widget) -> None:
         """Show the popover near the specified widget."""
@@ -49,13 +45,13 @@ class Popover(tk.Toplevel):
         pw = self.winfo_reqwidth()
         ph = self.winfo_reqheight()
 
-        if self.placement == 'bottom':
+        if self.placement == "bottom":
             self.geometry(f"+{x}+{y + h + 4}")
-        elif self.placement == 'top':
+        elif self.placement == "top":
             self.geometry(f"+{x}+{y - ph - 4}")
-        elif self.placement == 'left':
+        elif self.placement == "left":
             self.geometry(f"+{x - pw - 4}+{y}")
-        elif self.placement == 'right':
+        elif self.placement == "right":
             self.geometry(f"+{x + w + 4}+{y}")
 
         self.deiconify()

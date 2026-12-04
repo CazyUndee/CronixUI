@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from .html_escape import escape_attr, render_tag, safe_href
+
 
 @dataclass
 class LayoutElement:
@@ -24,10 +26,9 @@ class LayoutElement:
         Returns:
             Complete HTML for the layout element
         """
-        class_str = " ".join(self.classes)
-        class_attr = f' class="{class_str}"' if class_str else ""
-        attrs_str = "".join(f' {k}="{v}"' for k, v in self.attributes.items())
-        return f"<{self.tag}{class_attr}{attrs_str}>{self.inner_html}</{self.tag}>"
+        # Attributes are escaped: style/title/href values are caller data and
+        # previously broke out of the tag (e.g. Skeleton width='" onmouseover=').
+        return render_tag(self.tag, self.classes, self.attributes, self.inner_html)
 
     def render(self) -> LayoutElement:
         """Return self for API compatibility."""
@@ -98,7 +99,7 @@ class Header:
 
         # Navigation
         nav_items_html = "".join(
-            f'<a class="cn-btn cn-btn-ghost" href="{self._esc(item.href)}">'
+            f'<a class="cn-btn cn-btn-ghost" href="{self._esc(safe_href(item.href))}">'
             f"{self._esc(item.text)}</a>"
             for item in self.nav_items
         )
@@ -123,13 +124,8 @@ class Header:
 
     @staticmethod
     def _esc(text: str) -> str:
-        return (
-            text.replace("&", "&amp;")
-            .replace("<", "&lt;")
-            .replace(">", "&gt;")
-            .replace('"', "&quot;")
-            .replace("'", "&#x27;")
-        )
+        """Escape HTML text (shared implementation)."""
+        return escape_attr(text)
 
 
 class Sidebar:
@@ -178,9 +174,9 @@ class Sidebar:
         nav_parts = []
         for item in self.items:
             active_class = " cn-sidebar-active" if item.active else ""
-            item_html = f'<a class="cn-sidebar-item{active_class}" href="{self._esc(item.href)}">'
+            item_html = f'<a class="cn-sidebar-item{active_class}" href="{self._esc(safe_href(item.href))}">'
             if item.icon:
-                item_html += f"<span>{item.icon}</span>"
+                item_html += f"<span>{self._esc(item.icon)}</span>"
             item_html += f"<span>{self._esc(item.text)}</span>"
             item_html += "</a>"
             nav_parts.append(item_html)
@@ -209,13 +205,8 @@ class Sidebar:
 
     @staticmethod
     def _esc(text: str) -> str:
-        return (
-            text.replace("&", "&amp;")
-            .replace("<", "&lt;")
-            .replace(">", "&gt;")
-            .replace('"', "&quot;")
-            .replace("'", "&#x27;")
-        )
+        """Escape HTML text (shared implementation)."""
+        return escape_attr(text)
 
 
 class Footer:
@@ -248,7 +239,7 @@ class Footer:
             LayoutElement representing the footer
         """
         links_html = "".join(
-            f'<a class="cn-footer-link" href="{self._esc(href)}">{self._esc(text)}</a>'
+            f'<a class="cn-footer-link" href="{self._esc(safe_href(href))}">{self._esc(text)}</a>'
             for text, href in self.links
         )
 
@@ -275,13 +266,8 @@ class Footer:
 
     @staticmethod
     def _esc(text: str) -> str:
-        return (
-            text.replace("&", "&amp;")
-            .replace("<", "&lt;")
-            .replace(">", "&gt;")
-            .replace('"', "&quot;")
-            .replace("'", "&#x27;")
-        )
+        """Escape HTML text (shared implementation)."""
+        return escape_attr(text)
 
 
 class Container:

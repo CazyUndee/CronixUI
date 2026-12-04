@@ -1,0 +1,65 @@
+# Dependabot configuration for CronixUI.
+#
+# Security updates (CVE alerts) work automatically once this file exists for
+# a supported ecosystem. Version updates open PRs to keep deps fresh.
+#
+# Lockfile layout notes (see also the monorepo-layout host task):
+#  - npm: three lockfiles — packages/react, packages/typescript, and the
+#    repo root (web/solid/svelte/vue workspaces resolve there). Dependabot
+#    does NOT support nested/child package-lock manifests beyond one per
+#    directory entry, so each is configured explicitly.
+#  - python: cronixui has no runtime dependencies (only dev/test extras in
+#    pyproject.toml); pip ecosystem entry still guards future additions.
+#  - go / cargo / pub: native manifests.
+
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /packages/react
+    schedule:
+      interval: weekly
+    groups:
+      dev-dependencies:
+        applies-to: security-updates
+        patterns:
+          - '*'
+    # The vulnerable-dep overrides live in packages/react/package.json;
+    # PRs here must respect them (they do: overrides constrain resolution).
+    open-pull-requests-limit: 10
+
+  - package-ecosystem: npm
+    directory: /packages/typescript
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: pip
+    directory: /packages/python
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: gomod
+    directory: /packages/go/cronixui
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: cargo
+    directory: /packages/rust/cronixui
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: pub
+    directory: /packages/flutter
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  # GitHub Actions workflows: keep actions/checkout etc. current.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10

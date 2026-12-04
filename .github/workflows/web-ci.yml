@@ -1,15 +1,18 @@
 name: Web CI
 
 on:
+  workflow_call:
   workflow_dispatch:
   push:
     branches: [main, develop]
     paths:
       - 'packages/web/**'
+      - 'tests/web/**'
   pull_request:
     branches: [main, develop]
     paths:
       - 'packages/web/**'
+      - 'tests/web/**'
 
 jobs:
   verify:
@@ -36,6 +39,20 @@ jobs:
           test -f packages/web/dist/cronixui.min.css
           test -f packages/web/dist/cronixui.min.js
           echo "All web dist files present!"
+
+      - name: Rebuild dist from source (detects stale or corrupt artifacts)
+        run: node packages/web/scripts/build.js
+
+      - name: Git diff dist (must be committed in sync with src)
+        run: |
+          if ! git diff --quiet packages/web/dist; then
+            echo "dist/ is out of sync with src/ — run 'node packages/web/scripts/build.js' and commit the result."
+            git diff --stat packages/web/dist
+            exit 1
+          fi
+
+      - name: Run web test suites (core behavior, XSS, demo, timers, minifier)
+        run: node tests/web/run.js
 
       - name: Verify CSS loads correctly
         run: |

@@ -1,4 +1,5 @@
 <script>
+  import { safeHref } from './utils/safeHref.js';
 	export let items = [];
 </script>
 
@@ -13,7 +14,7 @@
 		{#each items as item}
 			{#if item.href}
 				<a
-					href={item.href}
+					href={safeHref(item.href)}
 					class="cn-sidebar-item"
 					class:cn-sidebar-active={item.active}
 				>

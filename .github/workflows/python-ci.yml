@@ -50,6 +50,18 @@ jobs:
           print('All native tkinter components imported successfully!')
           "
 
+      - name: Verify lazy-import export map (every name resolvable)
+        run: python -m cronixui.selfcheck
+
+      - name: Guard against committing build artifacts (.pyc)
+        run: |
+          TRACKED=$(git ls-files | grep -c '\.pyc$' || true)
+          if [ "$TRACKED" != "0" ]; then
+            echo "Committed .pyc files detected — these churn on every test run."
+            echo "Run: git rm -r --cached <dir>/__pycache__ (the .gitignore already covers them)"
+            exit 1
+          fi
+
   build:
     runs-on: ubuntu-latest
     needs: test

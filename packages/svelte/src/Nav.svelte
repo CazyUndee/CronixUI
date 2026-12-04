@@ -1,4 +1,5 @@
 <script>
+  import { safeHref } from './utils/safeHref.js';
 	import { createEventDispatcher } from 'svelte';
 
 	export let items = [];
@@ -23,7 +24,7 @@
 	{#each items as item, index}
 		{#if getHref(item)}
 			<a
-				href={getHref(item)}
+				href={safeHref(getHref(item))}
 				class="cn-nav-item"
 				class:cn-nav-active={index === activeIndex}
 				on:click={() => handleClick(index)}

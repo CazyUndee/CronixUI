@@ -1,15 +1,20 @@
 name: React CI
 
 on:
+  workflow_call:
   workflow_dispatch:
   push:
     branches: [main, develop]
     paths:
       - 'packages/react/**'
+      - 'scripts/count-components.cjs'
+      - 'README.md'
   pull_request:
     branches: [main, develop]
     paths:
       - 'packages/react/**'
+      - 'scripts/count-components.cjs'
+      - 'README.md'
 
 jobs:
   test:
@@ -31,7 +36,11 @@ jobs:
 
       - name: Install dependencies
         working-directory: packages/react
-        run: npm ci --legacy-peer-deps
+        run: npm ci --workspaces=false --legacy-peer-deps
+
+      - name: Verify README component count matches exports
+        working-directory: .
+        run: node scripts/count-components.cjs
 
       - name: Run type checking
         working-directory: packages/react

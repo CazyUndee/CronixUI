@@ -1,0 +1,35 @@
+name: Build npm package
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: packages/react/package-lock.json
+      - name: Install locked build dependencies
+        run: npm ci --prefix packages/react --workspaces=false --legacy-peer-deps
+      - name: Build and check the distribution
+        # The root prepack hook builds the JS packages and checks their exports.
+        run: npm pack --pack-destination "$RUNNER_TEMP"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/cronixui-*.tgz
+          if-no-files-found: error

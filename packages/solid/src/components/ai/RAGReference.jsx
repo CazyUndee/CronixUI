@@ -1,5 +1,7 @@
 import { createSignal, For, Show } from 'solid-js';
 
+import { safeHref } from '../../utils/safeHref.js';
+
 export function RAGReference(props) {
   const [expanded, setExpanded] = createSignal(!props.expandable);
 
@@ -37,7 +39,7 @@ export function RAGReference(props) {
                   <Show when={ref.url}>
                     <a
                       class="cn-rag-item-link"
-                      href={ref.url}
+                      href={safeHref(ref.url)}
                       target="_blank"
                       rel="noopener noreferrer"
                     >

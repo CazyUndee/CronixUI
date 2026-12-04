@@ -1,10 +1,12 @@
 """CronixUI Chip Component - Native tkinter implementation."""
 
 from __future__ import annotations
+
 import tkinter as tk
 from tkinter import ttk
 from typing import Callable, Optional
-from .core import Frame, get_theme
+
+from .core import get_theme
 
 
 class Chip(ttk.Label):
@@ -37,7 +39,7 @@ class Chip(ttk.Label):
         removable: bool = False,
         on_click: Optional[Callable] = None,
         on_remove: Optional[Callable] = None,
-        **kwargs
+        **kwargs,
     ):
         self.variant = variant
         self.selected = selected
@@ -62,14 +64,21 @@ class Chip(ttk.Label):
         font_size = {"sm": 9, "md": 10, "lg": 12}.get(size, 10)
 
         display_text = f" {text} ✕" if removable else text
-        super().__init__(master, text=display_text, background=bg, foreground=fg,
-                         font=(theme.font_family, font_size), padding=(8, 2), **kwargs)
+        super().__init__(
+            master,
+            text=display_text,
+            background=bg,
+            foreground=fg,
+            font=(theme.font_family, font_size),
+            padding=(8, 2),
+            **kwargs,
+        )
 
         if on_click:
-            self.bind('<Button-1>', lambda e: on_click())
-            self.configure(cursor='hand2')
+            self.bind("<Button-1>", lambda e: on_click())
+            self.configure(cursor="hand2")
         if on_remove and removable:
-            self.bind('<Button-1>', lambda e: on_remove())
+            self.bind("<Button-1>", lambda e: on_remove())
 
     def set_selected(self, selected: bool) -> None:
         """Update selected state."""

@@ -1,9 +1,10 @@
 <template>
   <footer class="cn-footer">
+import { safeHref } from '../utils/safeHref';
     <div class="cn-footer-content">
       <span class="cn-footer-copyright">{{ copyright }}</span>
       <div class="cn-footer-links">
-        <a v-for="(link, i) in links" :key="i" :href="link.href" class="cn-footer-link">{{ link.label }}</a>
+        <a v-for="(link, i) in links" :key="i" :href="safeHref(link.href)" class="cn-footer-link">{{ link.label }}</a>
       </div>
     </div>
   </footer>

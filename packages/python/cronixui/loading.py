@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from .html_escape import render_tag
+
 
 @dataclass
 class LoadingElement:
@@ -24,10 +26,9 @@ class LoadingElement:
         Returns:
             Complete HTML for the loading element
         """
-        class_str = " ".join(self.classes)
-        class_attr = f' class="{class_str}"' if class_str else ""
-        attrs_str = "".join(f' {k}="{v}"' for k, v in self.attributes.items())
-        return f"<{self.tag}{class_attr}{attrs_str}>{self.inner_html}</{self.tag}>"
+        # Attributes are escaped: style/title/href values are caller data and
+        # previously broke out of the tag (e.g. Skeleton width='" onmouseover=').
+        return render_tag(self.tag, self.classes, self.attributes, self.inner_html)
 
     def render(self) -> LoadingElement:
         """Return self for API compatibility."""

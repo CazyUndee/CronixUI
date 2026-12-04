@@ -14,7 +14,7 @@ const installOptions = [
     icon: 'RE',
     code: `npm install cronixui`,
     description: 'React components (included in main package)',
-    note: 'Import styles: import "cronixui/dist/cronixui.css"',
+    note: 'For an explicit stylesheet import, use import "cronixui/react/css".',
   },
   {
     id: 'vue',
@@ -201,7 +201,8 @@ export default function Install() {
             fontSize: '13px',
             overflow: 'auto',
           }}>
-{`<link rel="stylesheet" href="https://unpkg.com/cronixui@1.1.5/packages/web/dist/cronixui.css">
+{`<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://unpkg.com/cronixui@1.1.5/packages/web/dist/cronixui.css">
 <script src="https://unpkg.com/cronixui@1.1.5/packages/web/dist/cronixui.js"></script>`}
           </div>
         </div>

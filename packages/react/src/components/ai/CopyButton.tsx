@@ -26,22 +26,34 @@ export const CopyButton: React.FC<CopyButtonProps> = ({
       setCopied(true);
       setTimeout(() => setCopied(false), timeout);
     } catch {
-      // Fallback for older browsers
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-      setCopied(true);
-      setTimeout(() => setCopied(false), timeout);
+      try {
+        // Fallback for older browsers / insecure contexts.
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        let ok;
+        try {
+          textarea.select();
+          ok = document.execCommand('copy');
+        } finally {
+          textarea.remove();
+        }
+        if (ok) {
+          setCopied(true);
+          setTimeout(() => setCopied(false), timeout);
+        }
+      } catch {
+        // Clipboard unavailable — degrade without claiming success.
+      }
     }
   };
 
   return (
     <button
+      type="button"
       className={cn('cn-copy-button', copied && 'cn-copy-button-copied', className)}
       onClick={handleCopy}
       aria-label={copied ? copiedLabel : label}

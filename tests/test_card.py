@@ -1,8 +1,10 @@
 """Tests for CronixUI native tkinter card component."""
 
 import sys
+
 import pytest
-sys.path.insert(0, str(__import__('pathlib').Path(__file__).parent.parent / 'packages' / 'python'))
+
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).parent.parent / "packages" / "python"))
 
 
 class TestCardImport:
@@ -10,10 +12,12 @@ class TestCardImport:
 
     def test_import_card(self):
         from cronixui.card import Card
+
         assert Card is not None
 
     def test_import_card_icon(self):
         from cronixui.card import CardIcon
+
         assert CardIcon is not None
 
 
@@ -22,6 +26,7 @@ class TestCardCreation:
 
     def test_card_creation(self, xdisplay):
         import tkinter as tk
+
         from cronixui.card import Card
 
         root = tk.Tk()
@@ -35,6 +40,7 @@ class TestCardCreation:
 
     def test_card_with_subtitle(self, xdisplay):
         import tkinter as tk
+
         from cronixui.card import Card
 
         root = tk.Tk()
@@ -48,6 +54,7 @@ class TestCardCreation:
 
     def test_clickable_card(self, xdisplay):
         import tkinter as tk
+
         from cronixui.card import Card
 
         root = tk.Tk()
@@ -60,6 +67,7 @@ class TestCardCreation:
 
     def test_card_without_title(self, xdisplay):
         import tkinter as tk
+
         from cronixui.card import Card
 
         root = tk.Tk()
@@ -72,6 +80,7 @@ class TestCardCreation:
 
     def test_card_click_handler(self, xdisplay):
         import tkinter as tk
+
         from cronixui.card import Card
 
         root = tk.Tk()
@@ -91,6 +100,7 @@ class TestCardIcon:
 
     def test_card_icon_creation(self, xdisplay):
         import tkinter as tk
+
         from cronixui.card import CardIcon
 
         root = tk.Tk()
@@ -104,6 +114,7 @@ class TestCardIcon:
 
     def test_card_icon_empty_raises(self, xdisplay):
         import tkinter as tk
+
         from cronixui.card import CardIcon
 
         root = tk.Tk()

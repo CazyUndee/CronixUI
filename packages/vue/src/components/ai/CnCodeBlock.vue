@@ -34,6 +34,7 @@
 <script setup>
 import { ref, computed } from 'vue';
 import CnCopyButton from './CnCopyButton.vue';
+import { highlightSyntax } from './highlight-syntax.js';
 
 const props = defineProps({
   code: { type: String, required: true },
@@ -60,42 +61,10 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;');
 }
 
-function highlightSyntax(code, language) {
-  const keywords = {
-    javascript: ['const', 'let', 'var', 'function', 'return', 'if', 'else', 'for', 'while', 'class', 'import', 'export', 'from', 'async', 'await'],
-    typescript: ['const', 'let', 'var', 'function', 'return', 'if', 'else', 'for', 'while', 'class', 'import', 'export', 'from', 'async', 'await', 'interface', 'type'],
-    python: ['def', 'class', 'return', 'if', 'else', 'elif', 'for', 'while', 'import', 'from', 'async', 'await', 'with', 'as'],
-    rust: ['fn', 'let', 'mut', 'pub', 'struct', 'enum', 'impl', 'trait', 'use', 'return', 'if', 'else', 'match', 'for', 'while', 'loop', 'async', 'await'],
-    go: ['func', 'var', 'const', 'type', 'struct', 'interface', 'return', 'if', 'else', 'for', 'range', 'switch', 'case', 'package', 'import'],
-  };
-
-  const lang = language?.toLowerCase() || '';
-  const keywordsList = keywords[lang] || keywords.javascript;
-
-  let highlighted = escapeHtml(code);
-
-  highlighted = highlighted.replace(
-    /(\/\/.*$|\/\*[\s\S]*?\*\/|#.*$)/gm,
-    '<span style="color: #6a9955">$1</span>'
-  );
-
-  highlighted = highlighted.replace(
-    /('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`)/g,
-    '<span style="color: #ce9178">$1</span>'
-  );
-
-  highlighted = highlighted.replace(
-    /\b(\d+\.?\d*)\b/g,
-    '<span style="color: #b5cea8">$1</span>'
-  );
-
-  keywordsList.forEach(kw => {
-    const regex = new RegExp(`\\b(${kw})\\b`, 'g');
-    highlighted = highlighted.replace(regex, '<span style="color: #569cd6">$1</span>');
-  });
-
-  return highlighted;
-}
+// highlightSyntax now lives in ./highlight-syntax.js (single-pass
+// tokenizer; the previous inline multi-pass version re-scanned its own
+// injected span markup and corrupted it - same defect fixed in the Solid
+// package, see tests/web/solid-highlight.test.js).
 </script>
 
 <style scoped>

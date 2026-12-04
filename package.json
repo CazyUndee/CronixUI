@@ -21,28 +21,33 @@
   "types": "packages/web/src/cronixui.d.ts",
   "exports": {
     ".": {
+      "types": "./packages/web/src/cronixui.d.ts",
       "import": "./packages/web/dist/cronixui.js",
       "require": "./packages/web/dist/cronixui.js",
-      "style": "./packages/web/dist/cronixui.css",
-      "types": "./packages/web/src/cronixui.d.ts"
+      "style": "./packages/web/dist/cronixui.css"
     },
     "./react": {
+      "types": "./packages/react/dist/index.d.ts",
+      "browser": "./packages/react/dist/browser.js",
       "import": "./packages/react/dist/index.js",
-      "require": "./packages/react/dist/index.js",
-      "types": "./packages/react/dist/index.d.ts"
+      "require": "./packages/react/dist/cjs/index.js"
     },
     "./typescript": {
-      "import": "./packages/typescript/dist/index.js",
-      "types": "./packages/typescript/dist/index.d.ts"
+      "types": "./packages/typescript/dist/index.d.ts",
+      "import": "./packages/typescript/dist/index.js"
     },
     "./tokens": {
-      "import": "./packages/typescript/dist/tokens.js",
-      "types": "./packages/typescript/dist/tokens.d.ts"
+      "types": "./packages/typescript/dist/tokens.d.ts",
+      "import": "./packages/typescript/dist/tokens.js"
     },
     "./css": "./packages/web/dist/cronixui.css",
     "./css/min": "./packages/web/dist/cronixui.min.css",
     "./js": "./packages/web/dist/cronixui.js",
-    "./js/min": "./packages/web/dist/cronixui.min.js"
+    "./js/min": "./packages/web/dist/cronixui.min.js",
+    "./react/css": "./packages/react/src/styles.css",
+    "./vue": "./packages/vue/src/index.js",
+    "./solid": "./packages/solid/src/index.js",
+    "./svelte": "./packages/svelte/src/index.js"
   },
   "files": [
     "packages/web/dist/",
@@ -50,20 +55,32 @@
     "packages/react/dist/",
     "packages/typescript/dist/",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "packages/vue/src/",
+    "packages/vue/package.json",
+    "packages/solid/src/",
+    "packages/solid/package.json",
+    "packages/svelte/src/",
+    "packages/svelte/package.json",
+    "packages/web/src/cronixui.d.ts",
+    "packages/react/package.json",
+    "packages/typescript/package.json"
   ],
   "scripts": {
-    "build": "pnpm -r build",
+    "build": "npm run build:web && npm run build --workspace cronixui-react && npm run build:ts",
     "build:web": "node packages/web/scripts/build.js",
-    "build:ts": "cd packages/typescript && npm run build",
+    "build:ts": "npm exec --workspace cronixui-react -- tsc -p ../typescript/tsconfig.json",
     "dev": "npx live-server packages/web/demo",
     "gen": "tsx packages/spec/generate.ts",
     "gen:all": "tsx packages/spec/generate.ts --all",
     "website:dev": "cd website && npm run dev",
     "website:build": "cd website && npm run build",
-    "lint": "pnpm -r lint",
-    "test": "pnpm -r test",
-    "publish:dry": "pnpm -r publish --dry-run --access public"
+    "lint": "npm run typecheck --workspace cronixui-react",
+    "test": "npm run test:web && npm test --workspace cronixui-react -- --runInBand",
+    "test:web": "node tests/web/run.js",
+    "publish:dry": "npm publish --dry-run --access public",
+    "test:package": "node scripts/test-package.cjs",
+    "prepack": "npm run build && npm run test:package"
   },
   "workspaces": [
     "packages/react",

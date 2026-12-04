@@ -1,7 +1,8 @@
 """Tests for CronixUI native tkinter modal component."""
 
 import sys
-sys.path.insert(0, str(__import__('pathlib').Path(__file__).parent.parent / 'packages' / 'python'))
+
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).parent.parent / "packages" / "python"))
 
 
 class TestModalImport:
@@ -9,6 +10,7 @@ class TestModalImport:
 
     def test_import_modal(self):
         from cronixui.modal import Modal
+
         assert Modal is not None
 
 
@@ -17,6 +19,7 @@ class TestModalCreation:
 
     def test_modal_creation(self, xdisplay):
         import tkinter as tk
+
         from cronixui.modal import Modal
 
         root = tk.Tk()
@@ -24,13 +27,14 @@ class TestModalCreation:
 
         modal = Modal(root, title="Test Modal")
         assert modal is not None
-        assert modal.title_label.cget('text') == "Test Modal"
+        assert modal.title_label.cget("text") == "Test Modal"
 
         modal.destroy()
         root.destroy()
 
     def test_modal_add_label(self, xdisplay):
         import tkinter as tk
+
         from cronixui.modal import Modal
 
         root = tk.Tk()
@@ -45,6 +49,7 @@ class TestModalCreation:
 
     def test_modal_add_button(self, xdisplay):
         import tkinter as tk
+
         from cronixui.modal import Modal
 
         root = tk.Tk()
@@ -59,6 +64,7 @@ class TestModalCreation:
 
     def test_modal_set_title(self, xdisplay):
         import tkinter as tk
+
         from cronixui.modal import Modal
 
         root = tk.Tk()
@@ -66,7 +72,7 @@ class TestModalCreation:
 
         modal = Modal(root, title="Original")
         modal.set_title("Updated")
-        assert modal.title_label.cget('text') == "Updated"
+        assert modal.title_label.cget("text") == "Updated"
 
         modal.destroy()
         root.destroy()

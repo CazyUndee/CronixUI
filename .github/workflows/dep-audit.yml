@@ -1,0 +1,42 @@
+name: Dependency Audit
+
+# Weekly npm dependency-vulnerability audit against the live registry
+# advisory database. `npm audit` cannot run in this repo (nested workspaces,
+# no root lockfile — see dependabot.yml notes), so scripts/audit-deps.cjs
+# queries the registry bulk advisory endpoint directly for every pinned
+# version in the Go/rust/etc-adjacent package-lock.json files.
+#
+# Dependabot (see .github/dependabot.yml) opens upgrade PRs; this workflow
+# is the independent bell that rings even if a lockfile regresses or a PR
+# merges a known-vulnerable pin.
+
+on:
+  schedule:
+    - cron: '0 6 * * 1' # Mondays 06:00 UTC
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/audit-deps.cjs'
+      - 'packages/react/package-lock.json'
+      - 'packages/typescript/package-lock.json'
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Audit locked dependencies against registry advisory DB
+        run: node scripts/audit-deps.cjs

@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { safeHref } from '../utils/safeHref';
 
 export interface SidebarProps extends React.HTMLAttributes<HTMLElement> {
   header?: React.ReactNode;
@@ -35,7 +36,7 @@ export const Sidebar: React.FC<SidebarProps> & {
       if (href) {
         return (
           <a
-            href={href}
+            href={safeHref(href)}
             className={`cn-sidebar-item ${active ? 'cn-sidebar-active' : ''} ${className}`.trim()}
             role="menuitem"
             {...(props as React.AnchorHTMLAttributes<HTMLAnchorElement>)}

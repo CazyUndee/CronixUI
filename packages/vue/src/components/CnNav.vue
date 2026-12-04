@@ -1,9 +1,10 @@
 <template>
   <nav class="cn-nav">
+import { safeHref } from '../utils/safeHref';
     <template v-for="(item, index) in items" :key="index">
       <a
         v-if="getHref(item)"
-        :href="getHref(item)"
+        :href="safeHref(getHref(item))"
         class="cn-nav-item"
         :class="{ 'cn-nav-active': index === activeIndex }"
         @click="$emit('change', { index, item })"
@@ -35,7 +36,7 @@ function getLabel(item) {
 }
 
 function getHref(item) {
-  return typeof item === 'string' ? null : item.href;
+  return typeof item === 'string' ? null : safeHref(item.href);
 }
 </script>
 

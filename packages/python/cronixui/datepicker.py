@@ -1,10 +1,11 @@
 """CronixUI DatePicker Component - Native tkinter implementation."""
 
 from __future__ import annotations
+
 import tkinter as tk
-from tkinter import ttk
 from typing import Callable, Optional
-from .core import Frame, Entry, get_theme
+
+from .core import Entry, Frame
 
 
 class DatePicker(Frame):
@@ -33,10 +34,9 @@ class DatePicker(Frame):
         max_date: str = "",
         disabled: bool = False,
         on_change: Optional[Callable] = None,
-        **kwargs
+        **kwargs,
     ):
         super().__init__(master, **kwargs)
-        theme = get_theme()
         self.value = value
         self.on_change = on_change
 
@@ -46,12 +46,12 @@ class DatePicker(Frame):
             disabled=disabled,
         )
         if value:
-            self.entry.delete(0, 'end')
+            self.entry.delete(0, "end")
             self.entry.insert(0, value)
-        self.entry.pack(fill='x')
+        self.entry.pack(fill="x")
 
         if on_change:
-            self.entry.bind('<KeyRelease>', lambda e: on_change(self.entry.get()))
+            self.entry.bind("<KeyRelease>", lambda e: on_change(self.entry.get()))
 
     def get(self) -> str:
         """Get the current date value."""
@@ -59,6 +59,6 @@ class DatePicker(Frame):
 
     def set(self, value: str) -> None:
         """Set the date value."""
-        self.entry.delete(0, 'end')
+        self.entry.delete(0, "end")
         self.entry.insert(0, value)
         self.value = value

@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import {
   MessageBubble,
   TypingIndicator,
@@ -8,13 +8,48 @@ import {
   FeedbackButtons,
   StreamingText,
   MarkdownRenderer,
+  CodeBlock,
   ConversationHistory,
   RAGReference,
   AIStatus,
   ChatInterface,
 } from '../components/ai';
+import type {
+  ChatInterfaceProps,
+  StreamingTextProps,
+  MarkdownRendererProps,
+} from '../components/ai';
 
 describe('AI Components', () => {
+  describe('JS-consumer omissions (props are not trustworthy at runtime)', () => {
+    it('renders every AI component with missing/typed-wrong props without crashing', () => {
+      // These casts simulate JS consumers that bypass TS types — the whole
+      // point of this suite. Required props are deliberately omitted.
+      expect(() => render(<StreamingText {...({} as unknown as StreamingTextProps)} />)).not.toThrow();
+      expect(() => render(<MarkdownRenderer {...({} as unknown as MarkdownRendererProps)} />)).not.toThrow();
+      expect(() => render(<ChatInterface {...({} as unknown as ChatInterfaceProps)} />)).not.toThrow();
+      expect(() => render(<MessageBubble role="user" content={<b>x</b>} />)).not.toThrow();
+    });
+
+    it('tolerates wrong-typed text/speed in StreamingText', () => {
+      const noText = { speed: -5 } as unknown as StreamingTextProps;
+      expect(() => render(<StreamingText {...noText} />)).not.toThrow();
+      const nanSpeed = { speed: NaN } as unknown as StreamingTextProps;
+      expect(() => render(<StreamingText {...nanSpeed} />)).not.toThrow();
+      expect(() => render(<StreamingText text={[1, 2, 3] as unknown as string} />)).not.toThrow();
+    });
+
+    it('ChatInterface skips malformed messages instead of crashing the interface', () => {
+      const bad = [null, undefined, { bad: true }, { role: 'wizard', content: 'x' },
+                  { role: 'user', content: 'valid', id: '1' }] as unknown as ChatInterfaceProps['messages'];
+      expect(() => {
+        render(<ChatInterface messages={bad} />);
+      }).not.toThrow();
+      // the one valid message still renders
+      expect(screen.getByText('valid')).toBeInTheDocument();
+    });
+  });
+
   describe('MessageBubble', () => {
     it('renders user message', () => {
       render(<MessageBubble role="user" content="Hello AI" />);
@@ -99,7 +134,63 @@ describe('AI Components', () => {
 
       render(<CopyButton text="Copy this" />);
       fireEvent.click(screen.getByText('Copy'));
+      expect(await screen.findByText('Copied!')).toBeInTheDocument();
       expect(mockClipboard.writeText).toHaveBeenCalledWith('Copy this');
+    });
+
+    it('never rejects when clipboard is unavailable (no crash, no success lie)', async () => {
+      // Simulate a browser without the async Clipboard API (insecure context).
+      const original = navigator.clipboard;
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        get() { throw new Error('denied'); },
+      });
+      try {
+        render(<CopyButton text="Copy this" />);
+        fireEvent.click(screen.getByText('Copy'));
+        // Give the async handler a tick to settle.
+        await act(async () => { await Promise.resolve(); });
+        expect(screen.getByText('Copy')).toBeInTheDocument(); // unchanged label, no throw
+      } finally {
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: original,
+        });
+      }
+    });
+  });
+
+  describe('Code clipboard boundary (CodeBlock)', () => {
+    it('renders empty/undefined code without crashing', () => {
+      // @ts-expect-error JS consumers can pass nothing.
+      render(<CodeBlock />);
+      expect(document.querySelector('.cn-code-content')).toBeInTheDocument();
+      expect(document.querySelector('.cn-code-content')?.textContent).toBe('');
+    });
+
+    it('copy click with dead clipboard resolves without unhandled rejection', async () => {
+      const original = navigator.clipboard;
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        get() { throw new Error('denied'); },
+      });
+      const errors: unknown[] = [];
+      const onUnhandled = (e: unknown) => errors.push(e);
+      process.on('unhandledRejection', onUnhandled);
+      try {
+        render(<CodeBlock code="const x = 1;" />);
+        fireEvent.click(screen.getByRole('button', { name: /copy code/i }));
+        await act(async () => { await new Promise(r => setTimeout(r, 0)); });
+        expect(errors).toEqual([]);
+        // Fallback path ran; label should not claim a copy that failed.
+        expect(screen.queryByText('✓ Copied')).not.toBeInTheDocument();
+      } finally {
+        process.off('unhandledRejection', onUnhandled);
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: original,
+        });
+      }
     });
   });
 
@@ -134,6 +225,80 @@ describe('AI Components', () => {
         <MarkdownRenderer content={'```js\nconst x = 1;\n```'} />
       );
       expect(container.querySelector('.cn-md-code-block')).toBeInTheDocument();
+    });
+
+    // ---- XSS regression tests (attack payloads must render inert) ----
+
+    it('renders raw HTML in content as inert text, never as live elements', () => {
+      const { container } = render(
+        <MarkdownRenderer content={'<img src=x onerror="window.__xss=1"><script>alert(1)</script>'} />
+      );
+      expect(container.querySelectorAll('img, script, iframe').length).toBe(0);
+      // payload visible as escaped text, not parsed markup
+      expect(container.innerHTML).toContain('&lt;img');
+    });
+
+    it('escapes event-handler payloads inside markdown syntax', () => {
+      const payloads = [
+        '# <b onmouseover=alert(1)>heading</b>',
+        '**<img src=x onerror=alert(1)>**',
+        '> <a onclick=alert(1)>quoted</a>',
+        '- <iframe src=javascript:alert(1)>',
+        '`<script>in code</script>`',
+      ];
+      for (const p of payloads) {
+        const { container } = render(<MarkdownRenderer content={p} />);
+        expect(container.querySelectorAll('script, iframe, b[onmouseover], a[onclick], img[onerror]').length).toBe(0);
+      }
+    });
+
+    it('does not emit javascript: URLs from markdown links', () => {
+      const { container } = render(
+        <MarkdownRenderer content={'[click](javascript:alert(1))'} />
+      );
+      const anchor = container.querySelector('a');
+      expect(anchor).toBeNull(); // unsafe link degrades to plain text
+      expect(container.textContent).toContain('click');
+    });
+
+    it('does not emit javascript: URLs from markdown images', () => {
+      const { container } = render(
+        <MarkdownRenderer content={'![icon](javascript:alert(1))'} />
+      );
+      expect(container.querySelector('img')).toBeNull();
+    });
+
+    it('blocks attribute-breakout via quotes in href', () => {
+      const { container } = render(
+        <MarkdownRenderer content={'[link](https://example.com/" onclick="alert(1)" t=")'} />
+      );
+      // No anchor may exist with an injected handler; if an anchor was
+      // produced at all, its href must be a single whitespace-free token.
+      expect(container.querySelector('a[onclick]')).toBeNull();
+      const anchor = container.querySelector('a');
+      if (anchor) {
+        expect(anchor.getAttribute('href')).not.toMatch(/\s/);
+      }
+    });
+
+    it('allows http, https, mailto and relative links', () => {
+      const { container } = render(
+        <MarkdownRenderer
+          content={'[a](https://ok.com) [b](http://ok.com) [c](mailto:x@y.com) [d](/relative/path)'}
+        />
+      );
+      expect(container.querySelectorAll('a').length).toBe(4);
+      expect(container.querySelectorAll('a[href^="javascript"]').length).toBe(0);
+    });
+
+    it('renders markdown images with safe URLs', () => {
+      const { container } = render(
+        <MarkdownRenderer content={'![alt text](https://example.com/cat.png)'} />
+      );
+      const img = container.querySelector('img');
+      expect(img).toBeInTheDocument();
+      expect(img?.getAttribute('src')).toBe('https://example.com/cat.png');
+      expect(img?.getAttribute('alt')).toBe('alt text');
     });
   });
 

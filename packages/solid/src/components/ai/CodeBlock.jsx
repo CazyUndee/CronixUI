@@ -1,5 +1,6 @@
 import { createSignal, Show, createMemo } from 'solid-js';
 import CopyButton from './CopyButton';
+import { highlightSyntax } from './highlight-syntax.js';
 
 export default function CodeBlock(props) {
   const [isExpanded, setIsExpanded] = createSignal(props.defaultExpanded !== false);
@@ -161,44 +162,4 @@ export default function CodeBlock(props) {
       `}</style>
     </div>
   );
-}
-
-function highlightSyntax(code, language) {
-  const keywords = {
-    javascript: ['const', 'let', 'var', 'function', 'return', 'if', 'else', 'for', 'while', 'class', 'import', 'export', 'from', 'async', 'await'],
-    typescript: ['const', 'let', 'var', 'function', 'return', 'if', 'else', 'for', 'while', 'class', 'import', 'export', 'from', 'async', 'await', 'interface', 'type'],
-    python: ['def', 'class', 'return', 'if', 'else', 'elif', 'for', 'while', 'import', 'from', 'async', 'await', 'with', 'as'],
-    rust: ['fn', 'let', 'mut', 'pub', 'struct', 'enum', 'impl', 'trait', 'use', 'return', 'if', 'else', 'match', 'for', 'while', 'loop', 'async', 'await'],
-    go: ['func', 'var', 'const', 'type', 'struct', 'interface', 'return', 'if', 'else', 'for', 'range', 'switch', 'case', 'package', 'import'],
-  };
-
-  const lang = language?.toLowerCase() || '';
-  const keywordsList = keywords[lang] || keywords.javascript;
-
-  let highlighted = code
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-
-  highlighted = highlighted.replace(
-    /(\/\/.*$|\/\*[\s\S]*?\*\/|#.*$)/gm,
-    '<span style="color: #6a9955">$1</span>'
-  );
-
-  highlighted = highlighted.replace(
-    /('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`)/g,
-    '<span style="color: #ce9178">$1</span>'
-  );
-
-  highlighted = highlighted.replace(
-    /\b(\d+\.?\d*)\b/g,
-    '<span style="color: #b5cea8">$1</span>'
-  );
-
-  keywordsList.forEach(kw => {
-    const regex = new RegExp(`\\b(${kw})\\b`, 'g');
-    highlighted = highlighted.replace(regex, '<span style="color: #569cd6">$1</span>');
-  });
-
-  return highlighted;
 }

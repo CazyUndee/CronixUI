@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { acquireScrollLock, releaseScrollLock } from './scrollLock';
 
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl';
 
@@ -24,18 +25,26 @@ export const Modal: React.FC<ModalProps> & {
   ({ isOpen = false, onClose, size = 'md', children, className = '', ...props }: ModalProps) => {
     const modalRef = React.useRef<HTMLDivElement>(null);
     const previousFocusRef = React.useRef<HTMLElement | null>(null);
+    // Keep the latest onClose in a ref so the document keydown listener can
+    // call it WITHOUT being an effect dependency — otherwise every render
+    // with a fresh inline handler tears down and re-runs the whole effect,
+    // briefly releasing the scroll lock and re-grabbing focus mid-interaction.
+    const onCloseRef = React.useRef(onClose);
+    React.useLayoutEffect(() => {
+      onCloseRef.current = onClose;
+    });
 
     React.useEffect(() => {
       const handleEscape = (e: KeyboardEvent) => {
-        if (e.key === 'Escape' && onClose) {
-          onClose();
+        if (e.key === 'Escape' && onCloseRef.current) {
+          onCloseRef.current();
         }
       };
 
       if (isOpen) {
         previousFocusRef.current = document.activeElement as HTMLElement;
         document.addEventListener('keydown', handleEscape);
-        document.body.style.overflow = 'hidden';
+        acquireScrollLock();
 
         // Focus the first focusable element in the modal
         requestAnimationFrame(() => {
@@ -50,11 +59,11 @@ export const Modal: React.FC<ModalProps> & {
 
       return () => {
         document.removeEventListener('keydown', handleEscape);
-        document.body.style.overflow = '';
-        // Restore focus when modal closes
+        releaseScrollLock();
+        // Restore focus when modal closes or unmounts
         previousFocusRef.current?.focus();
       };
-    }, [isOpen, onClose]);
+    }, [isOpen]);
 
     const handleKeyDown = (e: React.KeyboardEvent) => {
       if (e.key !== 'Tab' || !modalRef.current) return;

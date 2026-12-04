@@ -1,7 +1,8 @@
 """Tests for CronixUI native tkinter toggle component."""
 
 import sys
-sys.path.insert(0, str(__import__('pathlib').Path(__file__).parent.parent / 'packages' / 'python'))
+
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).parent.parent / "packages" / "python"))
 
 
 class TestToggleImport:
@@ -9,6 +10,7 @@ class TestToggleImport:
 
     def test_import_toggle(self):
         from cronixui.toggle import Toggle
+
         assert Toggle is not None
 
 
@@ -17,6 +19,7 @@ class TestToggleCreation:
 
     def test_toggle_creation(self, xdisplay):
         import tkinter as tk
+
         from cronixui.toggle import Toggle
 
         root = tk.Tk()
@@ -30,6 +33,7 @@ class TestToggleCreation:
 
     def test_toggle_initial_state(self, xdisplay):
         import tkinter as tk
+
         from cronixui.toggle import Toggle
 
         root = tk.Tk()
@@ -42,6 +46,7 @@ class TestToggleCreation:
 
     def test_toggle_set_state(self, xdisplay):
         import tkinter as tk
+
         from cronixui.toggle import Toggle
 
         root = tk.Tk()
@@ -58,6 +63,7 @@ class TestToggleCreation:
 
     def test_toggle_toggle(self, xdisplay):
         import tkinter as tk
+
         from cronixui.toggle import Toggle
 
         root = tk.Tk()
@@ -74,6 +80,7 @@ class TestToggleCreation:
 
     def test_toggle_callback(self, xdisplay):
         import tkinter as tk
+
         from cronixui.toggle import Toggle
 
         root = tk.Tk()

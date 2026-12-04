@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from .html_escape import escape_attr, render_tag
+
 
 @dataclass
 class AlertElement:
@@ -24,10 +26,9 @@ class AlertElement:
         Returns:
             Complete HTML for the alert including icon, content, and optional close button
         """
-        class_str = " ".join(self.classes)
-        class_attr = f' class="{class_str}"' if class_str else ""
-        attrs_str = "".join(f' {k}="{v}"' for k, v in self.attributes.items())
-        return f"<{self.tag}{class_attr}{attrs_str}>{self.inner_html}</{self.tag}>"
+        # Attributes are escaped: style/title/href values are caller data and
+        # previously broke out of the tag (e.g. Skeleton width='" onmouseover=').
+        return render_tag(self.tag, self.classes, self.attributes, self.inner_html)
 
     def render(self) -> AlertElement:
         """Return self for API compatibility."""
@@ -145,11 +146,5 @@ class Alert:
 
     @staticmethod
     def _esc(text: str) -> str:
-        """Escape HTML special characters."""
-        return (
-            text.replace("&", "&amp;")
-            .replace("<", "&lt;")
-            .replace(">", "&gt;")
-            .replace('"', "&quot;")
-            .replace("'", "&#x27;")
-        )
+        """Escape HTML text (shared implementation)."""
+        return escape_attr(text)

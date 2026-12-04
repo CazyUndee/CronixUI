@@ -2,210 +2,104 @@
 """
 CronixUI Python Package - Complete Example
 
-This script demonstrates how to use all CronixUI components to generate
-a complete HTML page programmatically.
+Run:  python examples/demo.py
+
+Demonstrates the NATIVE tkinter widgets shipped by the `cronixui` package
+using the documented public API (`from cronixui import ...`). Imports are
+lazy (PEP 562): cold start only loads the widget modules actually used.
+
+Widgets shown: Button (variants + click handling), Form controls
+(Input/Checkbox/Slider), Toggle, Rating, Stat, Card, and Notification
+(the native toast equivalent).
 """
 
-from cronixui import (
-    Button,
-    ButtonGroup,
-    Card,
-    Badge,
-    Tag,
-    Avatar,
-    Alert,
-    Progress,
-    Stat,
-    Input,
-    FormField,
-    Spinner,
-    Skeleton,
-)
-from cronixui.tokens import BG, SURFACE, ACCENT, TEXT, typography, spacing, radius
+import tkinter as tk
+
+from cronixui import Button, Input, Checkbox, Slider, Toggle, Rating, Stat, Card, Notification
+from cronixui.tokens import BG
 
 
-def generate_demo_page() -> str:
-    """Generate a complete HTML demo page using CronixUI components."""
+def build_demo(root: tk.Tk) -> None:
+    root.title("CronixUI Demo")
+    root.configure(bg=BG.hex)
+    root.geometry("560x520")
 
-    # Header section
-    header = f"""
-    <header style="background: {SURFACE.hex}; padding: {spacing.space_6}px;">
-        <h1 style="color: {TEXT.hex}; font-family: {typography.font_family};">
-            CronixUI Demo
-        </h1>
-        <p style="color: {TEXT.hex}; opacity: 0.7;">
-            A dark-themed UI toolkit with crimson accents
-        </p>
-    </header>
-    """
+    status = tk.Label(root, text="Ready.", bg=BG.hex, fg="#f0ede8")
+    status.pack(pady=(8, 0))
 
-    # Buttons section
-    buttons_section = f"""
-    <section style="padding: {spacing.space_6}px;">
-        <h2>Buttons</h2>
-        <div style="display: flex; gap: {spacing.space_2}px; flex-wrap: wrap;">
-            {Button("Primary", variant="primary").render_html()}
-            {Button("Default").render_html()}
-            {Button("Ghost", variant="ghost").render_html()}
-            {Button("Danger", variant="danger").render_html()}
-            {Button("Success", variant="success").render_html()}
-            {Button("Small", size="sm").render_html()}
-            {Button("Large", size="lg").render_html()}
-            {Button("Disabled", disabled=True).render_html()}
-        </div>
-    </section>
-    """
+    # Buttons: variants, disabled state, click handler
+    buttons = tk.Frame(root, bg=BG.hex)
+    buttons.pack(pady=12)
 
-    # Button group
-    button_group = ButtonGroup(
-        Button("Left", variant="primary"),
-        Button("Center"),
-        Button("Right"),
+    def report(text):
+        return lambda: status.config(text=text)
+
+    for text, variant, kwargs in (
+        ("Primary", "primary", {}),
+        ("Default", "default", {}),
+        ("Danger", "danger", {}),
+        ("Disabled", "default", {"disabled": True}),
+    ):
+        Button(buttons, text, variant=variant, **kwargs).pack(side=tk.LEFT, padx=4)
+    Button(
+        buttons, "Click me", variant="success", command=report("Button clicked!")
+    ).pack(side=tk.LEFT, padx=4)
+
+    # Form controls
+    form = tk.Frame(root, bg=BG.hex)
+    form.pack(pady=12)
+    entry = Input(form, placeholder="Type something, then press Enter")
+    entry.pack(pady=4)
+    entry.bind(
+        "<Return>", lambda e: status.config(text=f"You typed: {entry.get()}")
     )
+    Checkbox(form, label="Subscribe to updates").pack(pady=4)
+    Slider(form, min_value=0, max_value=100, initial=40).pack(pady=4)
 
-    # Cards section
-    cards_section = f"""
-    <section style="padding: {spacing.space_6}px;">
-        <h2>Cards</h2>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: {spacing.space_4}px;">
-            {Card(title="Simple Card", body="This is a basic card with title and body.").render_html()}
-            {Card(title="Clickable Card", body="Click me!", clickable=True).render_html()}
-            {Card(title="With Subtitle", subtitle="Subtitle", body="Card with subtitle.").render_html()}
-        </div>
-    </section>
-    """
+    toggle = Toggle(form, initial_state=True)
+    toggle.pack(pady=4)
+    tk.Label(form, text="Dark mode (decorative)", bg=BG.hex, fg="#f0ede8").pack(pady=(0, 4))
 
-    # Badges section
-    badges_section = f"""
-    <section style="padding: {spacing.space_6}px;">
-        <h2>Badges & Tags</h2>
-        <div style="display: flex; gap: {spacing.space_2}px; flex-wrap: wrap;">
-            {Badge("Default").render_html()}
-            {Badge("Success", variant="success").render_html()}
-            {Badge("Warning", variant="warning").render_html()}
-            {Badge("Error", variant="error").render_html()}
-            {Badge("Info", variant="info").render_html()}
-            {Tag("Removable Tag", removable=True).render_html()}
-        </div>
-    </section>
-    """
+    # Rating
+    Rating(root, value=3, on_change=lambda v: status.config(text=f"Rated {v}/5")).pack(pady=8)
 
-    # Alerts section
-    alerts_section = f"""
-    <section style="padding: {spacing.space_6}px;">
-        <h2>Alerts</h2>
-        <div style="display: flex; flex-direction: column; gap: {spacing.space_3}px;">
-            {Alert(title="Success!", message="Operation completed successfully.", variant="success").render_html()}
-            {Alert(title="Warning", message="Please review your input.", variant="warning").render_html()}
-            {Alert(title="Error", message="Something went wrong.", variant="error").render_html()}
-            {Alert(title="Info", message="Here's some information.", variant="info").render_html()}
-        </div>
-    </section>
-    """
+    # Stats row
+    stats = tk.Frame(root, bg=BG.hex)
+    stats.pack(pady=8)
+    Stat(stats, value="42", label="Components").pack(side=tk.LEFT, padx=8)
+    Stat(stats, value="11", label="Languages").pack(side=tk.LEFT, padx=8)
 
-    # Progress section
-    progress_section = f"""
-    <section style="padding: {spacing.space_6}px;">
-        <h2>Progress</h2>
-        <div style="display: flex; flex-direction: column; gap: {spacing.space_4}px;">
-            {Progress(value=68, max=100, variant="primary").render_html()}
-            {Progress(value=45, max=100, variant="success").render_html()}
-            {Progress(value=90, max=100, variant="warning").render_html()}
-        </div>
-    </section>
-    """
+    # Card
+    card = Card(root, title="About CronixUI", body="One design system, many native toolkits.")
+    card.pack(pady=8, padx=16, fill=tk.X)
 
-    # Stats section
-    stats_section = f"""
-    <section style="padding: {spacing.space_6}px;">
-        <h2>Statistics</h2>
-        <div style="display: flex; gap: {spacing.space_4}px; flex-wrap: wrap;">
-            {Stat(value="2,847", label="Total runs", delta="+12%").render_html()}
-            {Stat(value="1,234", label="Active users").render_html()}
-            {Stat(value="98.5%", label="Uptime", delta="+0.5%").render_html()}
-        </div>
-    </section>
-    """
+    # Native toast
+    toasts = tk.Frame(root, bg=BG.hex)
+    toasts.pack(pady=8)
 
-    # Forms section
-    forms_section = f"""
-    <section style="padding: {spacing.space_6}px;">
-        <h2>Forms</h2>
-        <div style="display: flex; flex-direction: column; gap: {spacing.space_4}px; max-width: 400px;">
-            {Input(placeholder="Enter text...").render_html()}
-            {FormField(label="Email", input=Input(type="email", placeholder="you@example.com")).render_html()}
-            {FormField(
-                label="Password",
-                input=Input(type="password"),
-                error="Password is required"
-            ).render_html()}
-        </div>
-    </section>
-    """
+    def toast(msg, variant):
+        def show():
+            Notification(root, message=msg, variant=variant)
+            status.config(text=f"Notification: {msg}")
+        return show
 
-    # Loading states
-    loading_section = f"""
-    <section style="padding: {spacing.space_6}px;">
-        <h2>Loading States</h2>
-        <div style="display: flex; gap: {spacing.space_4}px; align-items: center;">
-            {Spinner(size="md").render_html()}
-            {Skeleton(variant="title").render_html()}
-            {Skeleton(variant="text").render_html()}
-        </div>
-    </section>
-    """
+    Button(toasts, "Success toast", variant="primary", command=toast("Saved successfully!", "success")).pack(side=tk.LEFT, padx=4)
+    Button(
+        toasts, "Error toast", variant="danger", command=toast("Something went wrong.", "error")
+    ).pack(side=tk.LEFT, padx=4)
 
-    # Combine all sections
-    page = f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CronixUI Demo</title>
-    <link rel="stylesheet" href="https://unpkg.com/cronixui@1.1.2/packages/web/dist/cronixui.css">
-    <style>
-        body {{
-            background-color: {BG.hex};
-            color: {TEXT.hex};
-            font-family: {typography.font_family};
-            margin: 0;
-            padding: 0;
-        }}
-        h2 {{
-            color: {ACCENT.hex};
-            margin-bottom: {spacing.space_4}px;
-        }}
-    </style>
-</head>
-<body>
-    {header}
-    <main>
-        {buttons_section}
-        <div style="padding: {spacing.space_6}px;">
-            {button_group.render_html()}
-        </div>
-        {cards_section}
-        {badges_section}
-        {alerts_section}
-        {progress_section}
-        {stats_section}
-        {forms_section}
-        {loading_section}
-    </main>
-</body>
-</html>"""
 
-    return page
+def main() -> None:
+    root = tk.Tk()
+    root.withdraw()  # build before showing to avoid a flash of unstyled window
+    try:
+        build_demo(root)
+    except Exception:
+        root.destroy()
+        raise
+    root.deiconify()
+    root.mainloop()
 
 
 if __name__ == "__main__":
-    html = generate_demo_page()
-
-    # Save to file
-    output_file = "demo_output.html"
-    with open(output_file, "w", encoding="utf-8") as f:
-        f.write(html)
-
-    print(f"✓ Demo page generated: {output_file}")
-    print(f"  File size: {len(html):,} bytes")
-    print(f"\nOpen {output_file} in a browser to see the demo!")
+    main()

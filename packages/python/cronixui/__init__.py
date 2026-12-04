@@ -2,178 +2,176 @@
 CronixUI - A dark-themed UI toolkit with crimson accents and Outfit typography.
 
 Native tkinter implementation for cross-platform desktop applications.
+
+Imports are LAZY (PEP 562): `import cronixui` costs a few milliseconds —
+each widget module (and its tkinter dependency) loads on first attribute
+access, e.g. `cronixui.Button` or `from cronixui import Button`. This keeps
+application cold-start fast even though the package ships 40+ widget
+modules.
+
+Backwards compatibility: every name that was previously importable from
+this package still is; `from cronixui import *` works via __all__ (which
+may trigger several submodule loads — that is expected for a star import).
 """
 
-from .button import Button, ButtonGroup
-from .card import Card, CardIcon
-from .modal import Modal
-from .toggle import Toggle
-from .rating import Rating
-from .form import (
-    Input, Textarea, Checkbox, Radio, Select, Slider, FileInput, FormGroup
-)
-from .stat import Stat
-from .tag import Tag
-from .stack import Stack, HStack
-from .typography import H1, H2, H3, H4, H5, H6, StyledText
-from .stepper import Stepper
-from .datepicker import DatePicker
-from .chip import Chip
-from .timeline import Timeline
-from .drawer import Drawer
-from .popover import Popover
-from .treeview import TreeView
-from .colorpicker import ColorPicker
-from .empty_state import EmptyState
-from .notification import Notification
-from .file_upload import FileUpload
-from .accordion import Accordion
-from .alert import Alert
-from .avatar import Avatar, AvatarGroup
-from .badge import Badge
-from .breadcrumb import Breadcrumb, BreadcrumbItem
-from .command_palette import CommandPalette, CommandPaletteItem
-from .dropdown import Dropdown
-from .list import CronixList
-from .loading import Spinner, Skeleton
-from .nav import Nav
-from .pagination import Pagination
-from .progress import Progress
-from .search import Search, SearchItem
-from .table import Table
-from .tabs import Tabs
-from .toast import Toast, ToastType
-from .tooltip import Tooltip
-from .layout import (
-    Header, Sidebar, Footer, Container, Divider, Section, NavItem
-)
-from .core import (
-    Frame, Label, Entry, Text, Scrollbar,
-    Theme, get_theme, set_theme,
-    CronixWidget, hex_to_rgb, rgb_to_hex, blend_colors,
-)
-from .ai import (
-    MessageRole, AIStatusType, ChatMessage, AIModel,
-    CnChatInterface, CnTokenCounter, CnCodeBlock, CnModelSelector, CnAIStatus,
-)
-from .tokens import (
-    BG, SURFACE, SURFACE_2, SURFACE_3, SURFACE_4,
-    TEXT, TEXT_MUTED, TEXT_DIM,
-    ACCENT, ACCENT_HOVER, ACCENT_LIGHT, ACCENT_GLOW, ACCENT_TEXT,
-    SUCCESS, SUCCESS_BORDER, SUCCESS_TEXT,
-    WARNING, WARNING_BORDER, WARNING_TEXT,
-    ERROR, ERROR_BORDER, ERROR_TEXT,
-    INFO, INFO_BORDER, INFO_TEXT,
-    BORDER, BORDER_HOVER, BORDER_FOCUS,
-    Color, Typography, Spacing, Radius, Shadow, Transition, ZIndex, Layout,
-    typography, spacing, radius, shadow, transition, z_index, layout,
-)
+import importlib
 
 __version__ = "1.1.5"
 
-__all__ = [
+# name -> module that provides it. Kept explicit so a renamed export cannot
+# silently vanish; `python -m cronixui.selfcheck` verifies every entry.
+_EXPORTS = {
     # Widgets
-    "Button",
-    "ButtonGroup",
-    "Card",
-    "CardIcon",
-    "Modal",
-    "Toggle",
-    "Rating",
-    "Input",
-    "Textarea",
-    "Checkbox",
-    "Radio",
-    "Select",
-    "Slider",
-    "FileInput",
-    "FormGroup",
-    "Stat",
-    "Tag",
-    "Stack",
-    "HStack",
-    "H1", "H2", "H3", "H4", "H5", "H6",
-    "StyledText",
-    "Stepper",
-    "DatePicker",
-    "Chip",
-    "Timeline",
-    "Drawer",
-    "Popover",
-    "TreeView",
-    "ColorPicker",
-    "EmptyState",
-    "Notification",
-    "FileUpload",
-    "Accordion",
-    "Alert",
-    "Avatar",
-    "AvatarGroup",
-    "Badge",
-    "Breadcrumb",
-    "BreadcrumbItem",
-    "CommandPalette",
-    "CommandPaletteItem",
-    "Dropdown",
-    "CronixList",
-    "Spinner",
-    "Skeleton",
-    "Nav",
-    "Pagination",
-    "Progress",
-    "Search",
-    "SearchItem",
-    "Table",
-    "Tabs",
-    "Toast",
-    "ToastType",
-    "Tooltip",
-    "Header",
-    "Sidebar",
-    "Footer",
-    "Container",
-    "Divider",
-    "Section",
-    "NavItem",
-    
+    "Button": "button",
+    "ButtonGroup": "button",
+    "Card": "card",
+    "CardIcon": "card",
+    "Modal": "modal",
+    "Toggle": "toggle",
+    "Rating": "rating",
+    "Input": "form",
+    "Textarea": "form",
+    "Checkbox": "form",
+    "Radio": "form",
+    "Select": "form",
+    "Slider": "form",
+    "FileInput": "form",
+    "FormGroup": "form",
+    "Stat": "stat",
+    "Tag": "tag",
+    "Stack": "stack",
+    "HStack": "stack",
+    "H1": "typography",
+    "H2": "typography",
+    "H3": "typography",
+    "H4": "typography",
+    "H5": "typography",
+    "H6": "typography",
+    "StyledText": "typography",
+    "Stepper": "stepper",
+    "DatePicker": "datepicker",
+    "Chip": "chip",
+    "Timeline": "timeline",
+    "Drawer": "drawer",
+    "Popover": "popover",
+    "TreeView": "treeview",
+    "ColorPicker": "colorpicker",
+    "EmptyState": "empty_state",
+    "Notification": "notification",
+    "FileUpload": "file_upload",
+    "Accordion": "accordion",
+    "Alert": "alert",
+    "Avatar": "avatar",
+    "AvatarGroup": "avatar",
+    "Badge": "badge",
+    "Breadcrumb": "breadcrumb",
+    "BreadcrumbItem": "breadcrumb",
+    "CommandPalette": "command_palette",
+    "CommandPaletteItem": "command_palette",
+    "Dropdown": "dropdown",
+    "CronixList": "list",
+    "Spinner": "loading",
+    "Skeleton": "loading",
+    "Nav": "nav",
+    "Pagination": "pagination",
+    "Progress": "progress",
+    "Search": "search",
+    "SearchItem": "search",
+    "Table": "table",
+    "Tabs": "tabs",
+    "Toast": "toast",
+    "ToastType": "toast",
+    "Tooltip": "tooltip",
+    "Header": "layout",
+    "Sidebar": "layout",
+    "Footer": "layout",
+    "Container": "layout",
+    "Divider": "layout",
+    "Section": "layout",
+    "NavItem": "layout",
     # Core
-    "Frame",
-    "Label",
-    "Entry",
-    "Text",
-    "Scrollbar",
-    "CronixWidget",
-    
-    # Theme
-    "Theme",
-    "get_theme",
-    "set_theme",
-    
-    # Utilities
-    "hex_to_rgb",
-    "rgb_to_hex",
-    "blend_colors",
-    
-    # Tokens
-    "BG", "SURFACE", "SURFACE_2", "SURFACE_3", "SURFACE_4",
-    "TEXT", "TEXT_MUTED", "TEXT_DIM",
-    "ACCENT", "ACCENT_HOVER", "ACCENT_LIGHT", "ACCENT_GLOW", "ACCENT_TEXT",
-    "SUCCESS", "SUCCESS_BORDER", "SUCCESS_TEXT",
-    "WARNING", "WARNING_BORDER", "WARNING_TEXT",
-    "ERROR", "ERROR_BORDER", "ERROR_TEXT",
-    "INFO", "INFO_BORDER", "INFO_TEXT",
-    "BORDER", "BORDER_HOVER", "BORDER_FOCUS",
-    "Color", "Typography", "Spacing", "Radius", "Shadow", "Transition", "ZIndex", "Layout",
-    "typography", "spacing", "radius", "shadow", "transition", "z_index", "layout",
-    
+    "Frame": "core",
+    "Label": "core",
+    "Entry": "core",
+    "Text": "core",
+    "Scrollbar": "core",
+    "Theme": "core",
+    "get_theme": "core",
+    "set_theme": "core",
+    "CronixWidget": "core",
+    "hex_to_rgb": "core",
+    "rgb_to_hex": "core",
+    "blend_colors": "core",
     # AI Components
-    "MessageRole",
-    "AIStatusType",
-    "ChatMessage",
-    "AIModel",
-    "CnChatInterface",
-    "CnTokenCounter",
-    "CnCodeBlock",
-    "CnModelSelector",
-    "CnAIStatus",
-]
+    "MessageRole": "ai",
+    "AIStatusType": "ai",
+    "ChatMessage": "ai",
+    "AIModel": "ai",
+    "CnChatInterface": "ai",
+    "CnTokenCounter": "ai",
+    "CnCodeBlock": "ai",
+    "CnModelSelector": "ai",
+    "CnAIStatus": "ai",
+    # Tokens
+    "BG": "tokens",
+    "SURFACE": "tokens",
+    "SURFACE_2": "tokens",
+    "SURFACE_3": "tokens",
+    "SURFACE_4": "tokens",
+    "TEXT": "tokens",
+    "TEXT_MUTED": "tokens",
+    "TEXT_DIM": "tokens",
+    "ACCENT": "tokens",
+    "ACCENT_HOVER": "tokens",
+    "ACCENT_LIGHT": "tokens",
+    "ACCENT_GLOW": "tokens",
+    "ACCENT_TEXT": "tokens",
+    "SUCCESS": "tokens",
+    "SUCCESS_BORDER": "tokens",
+    "SUCCESS_TEXT": "tokens",
+    "WARNING": "tokens",
+    "WARNING_BORDER": "tokens",
+    "WARNING_TEXT": "tokens",
+    "ERROR": "tokens",
+    "ERROR_BORDER": "tokens",
+    "ERROR_TEXT": "tokens",
+    "INFO": "tokens",
+    "INFO_BORDER": "tokens",
+    "INFO_TEXT": "tokens",
+    "BORDER": "tokens",
+    "BORDER_HOVER": "tokens",
+    "BORDER_FOCUS": "tokens",
+    "Color": "tokens",
+    "Typography": "tokens",
+    "Spacing": "tokens",
+    "Radius": "tokens",
+    "Shadow": "tokens",
+    "Transition": "tokens",
+    "ZIndex": "tokens",
+    "Layout": "tokens",
+    "typography": "tokens",
+    "spacing": "tokens",
+    "radius": "tokens",
+    "shadow": "tokens",
+    "transition": "tokens",
+    "z_index": "tokens",
+    "layout": "tokens",
+}
+
+__all__ = list(_EXPORTS)
+
+
+def __getattr__(name):
+    """PEP 562: load the providing submodule on first attribute access."""
+    try:
+        module = _EXPORTS[name]
+    except KeyError:
+        raise AttributeError(f"module 'cronixui' has no attribute {name!r}") from None
+    value = getattr(importlib.import_module(f".{module}", __name__), name)
+    # Cache on the package so repeated access skips __getattr__ entirely.
+    globals()[name] = value
+    return value
+
+
+def __dir__():
+    return sorted(__all__)

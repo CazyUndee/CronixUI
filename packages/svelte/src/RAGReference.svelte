@@ -1,4 +1,5 @@
 <script>
+  import { safeHref } from './utils/safeHref.js';
   /** @type {Array<{id: string, title: string, source: string, snippet: string, url?: string, score?: number}>} */
   export let references = [];
   /** @type {boolean} */
@@ -33,7 +34,7 @@
             </div>
             <div class="cn-rag-item-snippet">{ref.snippet}</div>
             {#if ref.url}
-              <a class="cn-rag-item-link" href={ref.url} target="_blank" rel="noopener noreferrer">View source →</a>
+              <a class="cn-rag-item-link" href={safeHref(ref.url)} target="_blank" rel="noopener noreferrer">View source →</a>
             {/if}
           </div>
         {/each}

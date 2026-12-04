@@ -1,4 +1,5 @@
 import { mergeProps, For, Show } from 'solid-js';
+import { safeHref } from '../utils/safeHref.js';
 
 export function Nav(props) {
   const merged = mergeProps({
@@ -16,7 +17,7 @@ export function Nav(props) {
       <For each={merged.items}>{(item, index) => (
         <a
           class={`cn-nav-item ${index() === merged.activeIndex ? 'cn-nav-item-active' : ''}`}
-          href={item.href || '#'}
+          href={safeHref(item.href)}
           onClick={(e) => {
             e.preventDefault();
             handleClick(index());

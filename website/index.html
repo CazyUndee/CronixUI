@@ -5,6 +5,16 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
+    <!-- Content-Security-Policy: GitHub Pages cannot set HTTP headers, so we
+         ship a lock-down meta tag. Scripts/styles are same-origin only
+         (React inline styles require 'unsafe-inline' for style-src), fonts
+         come from Google (style-src allows the css2 endpoint, font-src the
+         gstatic woff2 host), and everything else is denied. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://cazyundee.github.io; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    />
+
     <!-- Primary SEO -->
     <title>CronixUI — Dark-themed UI toolkit for every platform</title>
     <meta name="title" content="CronixUI — Dark-themed UI toolkit for every platform" />
@@ -50,4 +60,4 @@
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
-</html>
+</html>

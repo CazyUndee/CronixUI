@@ -2,7 +2,7 @@ name: Vue CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
     paths:
       - 'packages/vue/**'
       - '.github/workflows/vue-ci.yml'
@@ -28,9 +28,7 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
       
-      - name: Install dependencies
-        run: cd packages/vue && npm ci || npm install
-      
+      # The following checks only read source files; no dependency install is needed.
       - name: Verify all exports map to real files
         run: |
           node -e "

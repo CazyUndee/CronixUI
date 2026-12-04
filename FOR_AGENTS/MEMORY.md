@@ -1,20 +1,19 @@
 # MEMORY.md
 
-Agent memory is organized under `FOR_AGENTS/memory/` and works like a mailbox plus task notes.
+Agent memory layout. In this repository, agents keep durable cross-session
+memory in **`goal-diary/`** (the agent work diary, appended after every
+completed unit of work). There is no `FOR_AGENTS/memory/` mailbox tree.
 
-## Main Agent
+## Durable notes
 
-- `FOR_AGENTS/memory/main/inbox/`: Subagents send task progress updates here.
-- `FOR_AGENTS/memory/main/goals/`: Main agent writes useful durable notes here.
+- `goal-diary/`: dated entries recording what was done, how, and why.
+  Search it (grep over all fields) before re-deriving past decisions.
 
-## Subagents
+## Ad-hoc coordination
 
-- `FOR_AGENTS/memory/subagent/inbox/`: Orchestrator writes updates/instructions here (email style).
-- `FOR_AGENTS/memory/subagent/task/`: Subagent writes task-specific details needed to complete work.
+For orchestration-style multi-agent work, use plain directories under
+`FOR_AGENTS/memory/` (create if needed):
 
-## Temp Memory
-
-- `FOR_AGENTS/memory/temp/compact_mem/`: Compacted memory written after context compaction.
-- `FOR_AGENTS/memory/temp/filetree/`: Project file tree snapshots.
-- `FOR_AGENTS/memory/temp/issues/`: Auditor agents write issue reports as markdown files.
-- `FOR_AGENTS/memory/temp/prev_tasks/`: Subagents write details of completed tasks.
+- `FOR_AGENTS/memory/main/`: main-agent inbox and goals notes.
+- `FOR_AGENTS/memory/subagent/`: subagent inbox and task notes.
+- `FOR_AGENTS/memory/temp/`: compacted memory, filetree snapshots, issue reports.

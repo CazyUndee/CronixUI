@@ -50,6 +50,18 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
   showModelSelector = true,
   className,
 }) => {
+  // JS consumers bypass TS types: a missing messages array renders an empty
+  // chat instead of crashing on .map(undefined). Malformed entries are
+  // skipped so one bad message cannot take down the whole interface.
+  const safeMessages = Array.isArray(messages)
+    ? messages.filter(
+        (m): m is ChatMessage =>
+          m != null && typeof m === 'object' &&
+          typeof m.content === 'string' &&
+          (m.role === 'user' || m.role === 'assistant' || m.role === 'system')
+      )
+    : [];
+
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [isAutoScroll, setIsAutoScroll] = useState(true);
 
@@ -62,7 +74,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
         // scrollIntoView may not be available in test environments
       }
     }
-  }, [messages, isAutoScroll]);
+  }, [safeMessages, isAutoScroll]);
 
   const handleScroll = (e: React.UIEvent) => {
     const target = e.currentTarget;
@@ -90,8 +102,8 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
 
       {/* Messages */}
       <div className="cn-chat-messages" onScroll={handleScroll} role="log" aria-live="polite">
-        {messages.map((msg) => (
-          <div key={msg.id} className="cn-chat-message-wrapper">
+        {safeMessages.map((msg, index) => (
+          <div key={msg.id ?? `msg-${index}`} className="cn-chat-message-wrapper">
             <MessageBubble
               role={msg.role}
               content={

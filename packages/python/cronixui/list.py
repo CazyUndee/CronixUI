@@ -9,6 +9,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from .html_escape import escape_attr, render_tag
+
 
 @dataclass
 class ListElement:
@@ -25,10 +27,9 @@ class ListElement:
         Returns:
             Complete HTML for the list element
         """
-        class_str = " ".join(self.classes)
-        class_attr = f' class="{class_str}"' if class_str else ""
-        attrs_str = "".join(f' {k}="{v}"' for k, v in self.attributes.items())
-        return f"<{self.tag}{class_attr}{attrs_str}>{self.inner_html}</{self.tag}>"
+        # Attributes are escaped: style/title/href values are caller data and
+        # previously broke out of the tag (e.g. Skeleton width='" onmouseover=').
+        return render_tag(self.tag, self.classes, self.attributes, self.inner_html)
 
     def render(self) -> ListElement:
         """Return self for API compatibility."""
@@ -110,7 +111,7 @@ class CronixList:
 
         # Icon
         if icon := item.get("icon"):
-            parts.append(f'<span class="cn-list-item-icon">{icon}</span>')
+            parts.append(f'<span class="cn-list-item-icon">{self._esc(icon)}</span>')
 
         # Content
         content_parts = []
@@ -138,14 +139,8 @@ class CronixList:
 
     @staticmethod
     def _esc(text: str) -> str:
-        """Escape HTML special characters."""
-        return (
-            text.replace("&", "&amp;")
-            .replace("<", "&lt;")
-            .replace(">", "&gt;")
-            .replace('"', "&quot;")
-            .replace("'", "&#x27;")
-        )
+        """Escape HTML text (shared implementation)."""
+        return escape_attr(text)
 
 
 # Backward compatibility alias - allows `from cronixui.list import List`

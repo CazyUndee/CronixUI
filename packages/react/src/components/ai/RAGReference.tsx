@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { cn } from '../../utils/cn';
+import { safeHref } from '../../utils/safeHref';
 
 export interface Reference {
   id: string;
@@ -55,7 +56,7 @@ export const RAGReference: React.FC<RAGReferenceProps> = ({
               {ref.url && (
                 <a
                   className="cn-rag-item-link"
-                  href={ref.url}
+                  href={safeHref(ref.url)}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

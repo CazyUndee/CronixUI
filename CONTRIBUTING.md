@@ -23,11 +23,29 @@ Thanks for contributing! CronixUI is a cross-platform UI toolkit that ships the 
 
 ```bash
 # Web / JS frameworks
+node packages/web/scripts/build.js            # build dist/ from src/
+npm run test:web                               # web core, XSS, demo, timer, minifier,
+                                               # dts-drift, safe-href, highlight suites
+                                               # (equivalently: node tests/web/run.js)
+node scripts/audit-deps.cjs                     # registry advisory scan of locked deps
+node scripts/count-components.cjs              # README count vs exported components parity
 cd website && npm ci && npm run build          # build the marketing site
 cd packages/react && npm test                   # React unit tests
 
-# Python
-cd packages/python && python -m pytest
+# Python (run from the REPO ROOT — `cd packages/python && pytest` collects 0 tests)
+python -m pytest                               # full suite
+python -m pytest tests/test_html_escape.py     # one file
+
+# Verify the Python lazy-import export map (131 exports):
+cd packages/python && python -m cronixui.selfcheck  # after any export changes
+
+# Tk widget tests need a display. Findings from the CI/Xvfb setup:
+#  - Linux CI: Xvfb is started automatically when available.
+#  - Windows/macOS: widget tests SKIP by default because the Python 3.14 +
+#    Windows Tcl packaging can error under mass Tk-root creation
+#    ("Tcl wasn't installed properly", order-dependent). Set
+#    CRONIXUI_TK_TESTS=1 to run them on an interpreter where Tk is healthy;
+#    run individual files rather than the whole suite if you hit that error.
 
 # Rust
 cd packages/rust/cronixui && cargo test
@@ -35,11 +53,17 @@ cd packages/rust/cronixui && cargo test
 # Java
 mvn -f packages/java/pom.xml test
 
-# Verify every package builds
-pnpm -r build
+# Build the root npm package from a fresh checkout (run from repo root)
+npm ci --prefix packages/react --workspaces=false --legacy-peer-deps
+npm run build
+
+# Run Go widget tests without a display or OpenGL driver
+(cd packages/go/cronixui && go test -tags ci ./...)
 ```
 
 ## CI
+
+For a root npm build without a local toolchain, open **Actions → Build npm package → Run workflow**. Download `npm-package` from the run summary for the installable `.tgz`. The same build runs on pushes and pull requests targeting `main` or `develop`; these builds never publish. The tag release and manual npm publish workflows call the build and publish its tarball without rebuilding.
 
 Every platform has its own workflow under `.github/workflows/` (`*-ci.yml`). A component added to `packages/<x>/**` automatically runs that platform's CI on your PR. Keep all of them green.
 

@@ -1,4 +1,5 @@
 <script>
+  import { safeHref } from './utils/safeHref.js';
 	export let copyright = '';
 	export let links = [];
 </script>
@@ -8,7 +9,7 @@
 		<span class="cn-footer-copyright">{copyright}</span>
 		<div class="cn-footer-links">
 			{#each links as link}
-				<a href={link.href} class="cn-footer-link">{link.label}</a>
+				<a href={safeHref(link.href)} class="cn-footer-link">{link.label}</a>
 			{/each}
 		</div>
 	</div>

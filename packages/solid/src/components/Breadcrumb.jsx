@@ -1,4 +1,5 @@
 import { mergeProps, For, Show } from 'solid-js';
+import { safeHref } from '../utils/safeHref.js';
 
 export function Breadcrumb(props) {
   const merged = mergeProps({
@@ -15,7 +16,7 @@ export function Breadcrumb(props) {
           </Show>
           <a
             class={`cn-breadcrumb-item ${index() === merged.items.length - 1 ? 'cn-breadcrumb-item-current' : ''}`}
-            href={item.href || '#'}
+            href={safeHref(item.href)}
             onClick={(e) => {
               if (item.onClick) {
                 e.preventDefault();
