@@ -11,7 +11,7 @@ class H1(Label):
             parent,
             text=text,
             font=("Outfit", 32, "bold"),
-            fg=TEXT.hex,
+            fg=get_theme().text,
             bg=kwargs.pop("bg", "#0a0a0f"),
             **kwargs,
         )
@@ -25,7 +25,7 @@ class H2(Label):
             parent,
             text=text,
             font=("Outfit", 24, "bold"),
-            fg=TEXT.hex,
+            fg=get_theme().text,
             bg=kwargs.pop("bg", "#0a0a0f"),
             **kwargs,
         )
@@ -39,7 +39,7 @@ class H3(Label):
             parent,
             text=text,
             font=("Outfit", 20, "bold"),
-            fg=TEXT.hex,
+            fg=get_theme().text,
             bg=kwargs.pop("bg", "#0a0a0f"),
             **kwargs,
         )
@@ -53,7 +53,7 @@ class H4(Label):
             parent,
             text=text,
             font=("Outfit", 16, "bold"),
-            fg=TEXT.hex,
+            fg=get_theme().text,
             bg=kwargs.pop("bg", "#0a0a0f"),
             **kwargs,
         )
@@ -67,7 +67,7 @@ class H5(Label):
             parent,
             text=text,
             font=("Outfit", 14, "bold"),
-            fg=TEXT.hex,
+            fg=get_theme().text,
             bg=kwargs.pop("bg", "#0a0a0f"),
             **kwargs,
         )
@@ -81,7 +81,7 @@ class H6(Label):
             parent,
             text=text,
             font=("Outfit", 12, "bold"),
-            fg=TEXT.hex,
+            fg=get_theme().text,
             bg=kwargs.pop("bg", "#0a0a0f"),
             **kwargs,
         )
