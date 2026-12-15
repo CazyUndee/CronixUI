@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Create PR from develop to main
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             try {
