@@ -28,7 +28,7 @@ jobs:
       - name: Build and check the distribution
         # The root prepack hook builds the JS packages and checks their exports.
         run: npm pack --pack-destination "$RUNNER_TEMP"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: npm-package
           path: ${{ runner.temp }}/cronixui-*.tgz
