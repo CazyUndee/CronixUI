@@ -27,7 +27,7 @@
     "prepublishOnly": "npm run build"
   },
   "devDependencies": {
-    "typescript": "^5.0.0"
+    "typescript": "^7.1.2"
   },
   "keywords": [
     "ui",
